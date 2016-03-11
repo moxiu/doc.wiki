@@ -33,6 +33,9 @@ net-setup eth0 #设置网络。
 启动 **SSH** 服务：
 
 ```
+vim /etc/ssh/sshd_config   # 允许root用户登录
+  #PermitRootLogin prohibit-password  --修改为-> PermitRootLogin yes
+
 /etc/init.d/sshd start #启动ssh服务
 ```
 
@@ -342,6 +345,5 @@ location = /usr/portage
 sync-type = rsync
 sync-uri = rsync://mirror.163.com/gentoo-portage
 auto-sync = yes
-
 
 
