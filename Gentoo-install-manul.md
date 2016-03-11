@@ -225,6 +225,8 @@ echo 'config\_eth0="10.0.0.50/23" ' >> /etc/conf.d/net
 echo 'routes\_eth0="default via 10.0.0.1" ' >> /etc/conf.d/net
 echo 'dns\_servers\_eth0="10.0.12.1 8.8.8.8" ' >> /etc/conf.d/net
 
+passwd
+
 useradd genuser
 passwd genuser
 
@@ -242,26 +244,6 @@ grub2-install /dev/sda  # 安装GRUB2所需的文件到/boot/grub/目录
 grub2-mkconfig -o /boot/grub/grub.cfg  #生成最终的GRUB2配置
 ```
 
-```
-default 0
-timeout 30
-splashimage=(hd0,0)/boot/grub/splash.xpm.gz
-title Gentoo Linux 4.1.15
-root (hd0,0)
-kernel /boot/kernel-genkernel-x86\_64-3.8.13-gentoo root=/dev/ram0 init=/linuxrc ramdisk=8192 real\_root=/dev/sda3 rootfstype=ext4
-initrd /boot/initramfs-genkernel-x86\_64-3.8.13-gentoo
-```
-
-**Important**
-
-如果是 **reiserfs** 的分区，需要在 **kernel** 一行加入 **rootfstype=reiserfs** 的参数。
-
-使用 **grub-install** 命令安装。
-
-```
-grep -v rootfs /proc/mounts > /etc/mtab
-grub-install --no-floppy /dev/sda
-```
 
 ## 第十三步：重启进入新系统
 
@@ -367,6 +349,8 @@ auto-sync = yes
 **Q**：emerge 程序是提示Connecting to 10.206.0.2:9999....faild
 **A**：排查了很多的方法，以为是网络和portage源的问题，先后换了163、aliyun、sohu镜像源也都是提示报错，后开始尝试在make.conf内的GENTOO_MIRRORS变量更改为中国科学技术大学的镜像源之后才可以正常使用
 
+**Q**:编译全部完成后 登录账户root账户无法登录
+**A**:密码在连击ssh之前已经设置完成，并且没有记错的情况下也是无法登录，后排查在重启之前也要需要在进行修改一次密码(此次密码问gentoo根的密码）之前修改的密码为liveCD的密码，两者密码不可重叠使用。
 
 
 
