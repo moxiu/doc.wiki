@@ -9,7 +9,12 @@
 
 ## 第二步：启动机器，设置网络环境和开启 SSH 服务
 
-用 **Minimal Install CD** 光盘启动进入到 **livecd** 的环境，在安装前需要设置网络环境。 如果网络环境里配置了 **DHCP**，通过命令 **ifconfig** 命令检查机器是否分配到IP。
+用 **Minimal Install CD** 光盘启动进入到 **livecd** 的环境，进入liveCD之前会提示boot交互式提示符，需要键入：
+```
+gentoo dopcmcia
+```
+
+在安装后需要设置网络环境,通过命令 **ifconfig** 命令检查机器是否分配到IP。
 
 可以通过下面的几条命令自行设置，也可以使用 **net-setup** 命令进行设置：
 
@@ -19,15 +24,9 @@ route add default gw 10.0.0.1 #设置网关
 echo nameserver 10.0.12.1 > /etc/resolv.conf #设置域名解析服务器
 ```
 
-**Important**
-
-实际过程中有可能遇到从 **Minimal Install CD** 启动后，系统无法找到网卡，使得安装无法进行下去。遇到此类问题需要查看网卡的硬件情况，查看是否有加载对应的驱动模块。
+net-setup(可选）
 ```
-lspci -k #查询到网卡的驱动模块为bnx2。
-lsmod #查询是否加载了bnx2驱动模块。
-rmmod bnx2 #移除加载的bnx2驱动模块。
-modprobe bnx2 #重新加载驱动模块。
-net-setup eth0 #设置网络。
+net-setup eno1
 ```
 
 启动 **SSH** 服务：
@@ -86,7 +85,7 @@ Command (m for help):
 
 ## 第四步：格式化分区并挂载到 Livecd 环境
 
-由于 **Grub** 不支持 **ext4** 的 **boot** 分区，所以 **boot** 分区格式化为 **ext2** 类型， **root** 分区可以格式化 **ext3** 或者 **ext4** 类型。
+由于 **Grub** 不支持 **ext4** 的 **boot** 分区，所以 **boot** 分区格式化为 **ext2** 类型， **root** 分区可以格式化 **ext3** 或者 **reiserfs** 类型。
 
 ```
 mke2fs /dev/sda2 #格式化ext2的boot分区
@@ -191,7 +190,7 @@ nano -w /etc/conf.d/hostname
 ## 第九步：配置编译内核
 
 ```
-emerge -avt gentoo-sources genkernel
+emerge -avt gentoo-sources 
 zcat /proc/config.gz > /root/config/kernel-3.8.13.config
 genkernel --color --loglevel=5 --menuconfig --save-config --makeopts=-j9 --kernel-config=/root/config/kernel-3.8.13.config all
 ```
@@ -220,6 +219,8 @@ nano -w /etc/fstab
 
 
 ```
+emerge --ask --noreplace net-misc/netifrc # 安装DHCP服务
+系统默认使用DHCP。如果使用DHCP的话，你需要安装一个DHCP客户端
 echo 'config\_eth0="10.0.0.50/23" ' >> /etc/conf.d/net
 echo 'routes\_eth0="default via 10.0.0.1" ' >> /etc/conf.d/net
 echo 'dns\_servers\_eth0="10.0.12.1 8.8.8.8" ' >> /etc/conf.d/net
@@ -296,7 +297,6 @@ hostname="gentoo"
 生成的 **id\_rsa** 私钥拷贝到需要登录的机器，修改文件权限为 **400**。修改 **/etc/ssh/sshd\_config** 配置文件：
 
 ```
-Port 22
 AddressFamily any
 PasswordAuthentication no
 ChallengeResponseAuthentication no
@@ -323,8 +323,19 @@ root hard nofile 65535
 **root** 代表用户，如果设置任意用户，可以使用 \*\*\*\*\*，**noproc** 为进程数量，**nofile** 为文件数量，**root soft noproc 65535** 即 **root** 用户能够打开的最大进程数的软限制是 **65535**。注意软限制不能超过硬限制。
 
 
-##遇到过的问题　
 ##　遇到过的问题　
+
+**Q**: 系统无法找到网卡，导致无法正常配置安装
+**A**:
+		lspci -k #查询到网卡的驱动模块为bnx2。
+		lsmod #查询是否加载了bnx2驱动模块。
+		rmmod bnx2 #移除加载的bnx2驱动模块。
+		modprobe bnx2 #重新加载驱动模块。
+		net-setup eth0 #设置网络。
+
+**Q**:emerge vim 等软件时候提示错误,没有查找到对应的包和依赖关系
+**A**: 将现有的更新到最新版本emerge --sync
+
 **Q**: 下载源码内核emerge sys-kernel/aufs-sources等源码时候,会提示profile need updateing等错误
 **A**: 首先查看测试eselect profile list 的版本是否正确，测试后不是profile版本问题，切换其他的也会出现相关问题。
 后又使用etc-update命令进行更行，按照提示 选择合并所有的文件-3 to auto merge all remaining files可以解决此问题。
@@ -336,7 +347,7 @@ root hard nofile 65535
 **A**: 发现有一次切换根之前没有复制/etc/resolv.conf 配置文件至/mnt/gentoo/etc目录下，导致没有办法正常解析。还有就是镜像源站点的问题，换其他的镜像站就没有错误。
 
 **Q**: This setting is Deprecated and no longer used.  Please ensure your 'sync-type' and 's
-livecd gentoo # etc-update ‘sync-uri' are set correctly in /etc/portage/repos.conf/gentoo.conf
+livecd gentoo # etc-update                                                               │ync-uri' are set correctly in /etc/portage/repos.conf/gentoo.conf
 
 **A**:查看是没有配置gentoo 包的源 类似于centos系统内的yum源，如果没有源码包是无法执行env-update、emerge等命令操作
 尝试配置了中国科学技术大学和厦门大学的portage源都是无法正常使用，后切换为163源之后才正常。
@@ -354,5 +365,9 @@ auto-sync = yes
 
 
 **Q**：emerge 程序是提示Connecting to 10.206.0.2:9999....faild
-**A**：排查了很多的方法，以为是网络和portage源的问题，先后换了163、aliyun、sohu镜像源也都是提示报错，后开始尝试在make.conf内的GENTOO_MIRRORS变量更改为中国科学技术大学的镜像源之后才可以正常使用。
+**A**：排查了很多的方法，以为是网络和portage源的问题，先后换了163、aliyun、sohu镜像源也都是提示报错，后开始尝试在make.conf内的GENTOO_MIRRORS变量更改为中国科学技术大学的镜像源之后才可以正常使用
+
+
+
+
 
