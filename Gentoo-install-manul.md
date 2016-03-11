@@ -342,10 +342,12 @@ sync-uri = rsync://mirror.163.com/gentoo-portage
 auto-sync = yes
 
 **Q**：编译内核重启之后发现系统无法启动
+
 **A**: 排查得知 在挂载/dev/ 和/sys等文件系统的时候，把liveCD和gentoo的根系统目录弄混没有正常挂载，导致系统无法罩内系统文件和设备文件。
 
 
 **Q**：emerge 程序是提示Connecting to 10.206.0.2:9999....faild
+
 **A**：排查了很多的方法，以为是网络和portage源的问题，先后换了163、aliyun、sohu镜像源也都是提示报错，后开始尝试在make.conf内的GENTOO_MIRRORS变量更改为中国科学技术大学的镜像源之后才可以正常使用
 
 **Q**:编译全部完成后 登录账户root账户无法登录
