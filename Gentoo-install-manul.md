@@ -219,16 +219,15 @@ nano -w /etc/fstab
 
 
 ```
-emerge --ask --noreplace net-misc/netifrc net-misc/dhcpcd # 安装DHCP服务
-系统默认使用DHCP。如果使用DHCP的话，你需要安装一个DHCP客户端
+emerge --ask --noreplace net-misc/netifrc net-misc/dhcpcd # 安装DHCP服务系统默认使用DHCP。如果使用DHCP的话，你需要安装一个DHCP客户端
 echo 'config\_eth0="10.0.0.50/23" ' >> /etc/conf.d/net   
 echo 'routes\_eth0="default via 10.0.0.1" ' >> /etc/conf.d/net
 echo 'dns\_servers\_eth0="10.0.12.1 8.8.8.8" ' >> /etc/conf.d/net
 
-passwd
+passwd   # 切记修改密码
 
-useradd genuser
-passwd genuser
+useradd moxiu   # 创建新的用户
+passwd moxiu
 
 rc-update add sshs default   #　添加开启启动程序
 
