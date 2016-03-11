@@ -318,3 +318,9 @@ root hard nofile 65535
 ```
 
 **root** 代表用户，如果设置任意用户，可以使用 \*\*\*\*\*，**noproc** 为进程数量，**nofile** 为文件数量，**root soft noproc 65535** 即 **root** 用户能够打开的最大进程数的软限制是 **65535**。注意软限制不能超过硬限制。
+
+
+##　遇到过的问题　
+1.　安装新版本内核emerge sys-kernel/aufs-sources等源码时候,会提示profile need updateing等错误
+
+
