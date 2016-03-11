@@ -307,6 +307,7 @@ root hard nofile 65535
 ## 总结：遇到的问题　
 
 **Q**: 系统无法找到网卡，导致无法正常配置安装
+
 **A**:
 		lspci -k #查询到网卡的驱动模块为bnx2。
 		lsmod #查询是否加载了bnx2驱动模块。
@@ -314,21 +315,33 @@ root hard nofile 65535
 		modprobe bnx2 #重新加载驱动模块。
 		net-setup eth0 #设置网络。
 
+
+
 **Q**:emerge vim 等软件时候提示错误,没有查找到对应的包和依赖关系
+
 **A**: 将现有的更新到最新版本emerge --sync
 
+
+
 **Q**: 下载源码内核emerge sys-kernel/aufs-sources等源码时候,会提示profile need updateing等错误
+
 **A**: 首先查看测试eselect profile list 的版本是否正确，测试后不是profile版本问题，切换其他的也会出现相关问题。
 后又使用etc-update命令进行更行，按照提示 选择合并所有的文件-3 to auto merge all remaining files可以解决此问题。
 
+
+
 **Q**: 启动sshd服务器之后使用ssh命令还是提示无法连接
+
 **A**: 排查是因为ssh5.0版本之后模式不允许root用户直接登录，需要手动开启此选项。
 
+
+
 **Q**: 中间出过几次No route to host. 无法下载portage和stage3 
+
 **A**: 发现有一次切换根之前没有复制/etc/resolv.conf 配置文件至/mnt/gentoo/etc目录下，导致没有办法正常解析。还有就是镜像源站点的问题，换其他的镜像站就没有错误。
 
 **Q**: This setting is Deprecated and no longer used.  Please ensure your 'sync-type' and 's
-livecd gentoo # etc-update                                                               │ync-uri' are set correctly in /etc/portage/repos.conf/gentoo.conf
+livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.conf/gentoo.conf
 
 **A**:查看是没有配置gentoo 包的源 类似于centos系统内的yum源，如果没有源码包是无法执行env-update、emerge等命令操作
 尝试配置了中国科学技术大学和厦门大学的portage源都是无法正常使用，后切换为163源之后才正常。
@@ -341,16 +354,24 @@ sync-type = rsync
 sync-uri = rsync://mirror.163.com/gentoo-portage
 auto-sync = yes
 
+
+
+
 **Q**：编译内核重启之后发现系统无法启动
 
 **A**: 排查得知 在挂载/dev/ 和/sys等文件系统的时候，把liveCD和gentoo的根系统目录弄混没有正常挂载，导致系统无法罩内系统文件和设备文件。
+
+
 
 
 **Q**：emerge 程序是提示Connecting to 10.206.0.2:9999....faild
 
 **A**：排查了很多的方法，以为是网络和portage源的问题，先后换了163、aliyun、sohu镜像源也都是提示报错，后开始尝试在make.conf内的GENTOO_MIRRORS变量更改为中国科学技术大学的镜像源之后才可以正常使用
 
+
+
 **Q**:编译全部完成后 登录账户root账户无法登录
+
 **A**:密码在连击ssh之前已经设置完成，并且没有记错的情况下也是无法登录，后排查在重启之前也要需要在进行修改一次密码(此次密码问gentoo根的密码）之前修改的密码为liveCD的密码，两者密码不可重叠使用。
 
 
