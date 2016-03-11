@@ -219,27 +219,27 @@ nano -w /etc/fstab
 
 
 ```
-emerge --ask --noreplace net-misc/netifrc # 安装DHCP服务
+emerge --ask --noreplace net-misc/netifrc net-misc/dhcpcd # 安装DHCP服务
 系统默认使用DHCP。如果使用DHCP的话，你需要安装一个DHCP客户端
-echo 'config\_eth0="10.0.0.50/23" ' >> /etc/conf.d/net
+echo 'config\_eth0="10.0.0.50/23" ' >> /etc/conf.d/net   
 echo 'routes\_eth0="default via 10.0.0.1" ' >> /etc/conf.d/net
 echo 'dns\_servers\_eth0="10.0.12.1 8.8.8.8" ' >> /etc/conf.d/net
 
-passwd
+useradd genuser
+passwd genuser
 
-emerge -avt syslog-ng vixie-cron pciutils gentoolkit
-rc-update add sshd default
-rc-update add syslog-ng default
-rc-update add vixie-cron default
+rc-update add sshs default   #　添加开启启动程序
+
 ```
 
 ## 第十二步：配置引导程序
 
-**Gentoo** 推荐使用 **Grub** 来引导系统， 这里介绍的配置文件写法不涉及多个系统共存，安装 **grub** 后配置 **grub.conf** 文件。
+**Gentoo** 推荐使用 **Grub** 来引导系统
 
 ```
-emerge -avt grub
-nano -w /boot/grub/grub.conf
+emerge --ask sys-boot/grub　
+grub2-install /dev/sda  # 安装GRUB2所需的文件到/boot/grub/目录
+grub2-mkconfig -o /boot/grub/grub.cfg  #生成最终的GRUB2配置
 ```
 
 ```
@@ -366,7 +366,6 @@ auto-sync = yes
 
 **Q**：emerge 程序是提示Connecting to 10.206.0.2:9999....faild
 **A**：排查了很多的方法，以为是网络和portage源的问题，先后换了163、aliyun、sohu镜像源也都是提示报错，后开始尝试在make.conf内的GENTOO_MIRRORS变量更改为中国科学技术大学的镜像源之后才可以正常使用
-
 
 
 
