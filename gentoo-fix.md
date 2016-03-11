@@ -208,22 +208,6 @@ nano -w /etc/fstab
 
 
 系统启动时会读取 **fstab** 中的配置并自动对硬盘进行挂载，因此如果有其他硬盘需要自动挂载，也需在 **fstab** 中进行配置。
-```
-/dev/sdb1 / ext4 noatime 0 1
-```
-
-**Important**
-
-**RAID 1** 情况的 **fstab** 文件写法不同，主要是分区名应该为创建的节点名，没有为交换分区创建节点，所以2个 **swap** 分区都要写到 **fstab** 文件中。
-
-```
-/dev/md1 /boot ext2 noauto,noatime 1 2
-/dev/md3 / ext3 noatime 0 1
-/dev/sda2 none swap sw 0 0
-/dev/sdb2 none swap sw 0 0
-```
-
-
 **boot** 分区的启动参数中 **noauto** 的意思是说启动分区不自动 **mount** 到系统中。
 
 ## 第十一步：系统基本配置
@@ -233,9 +217,9 @@ nano -w /etc/fstab
 
 
 ```
-echo 'config\_eth0="192.168.1.10/24" ' >> /etc/conf.d/net
-echo 'routes\_eth0="default via 192.168.1.1" ' >> /etc/conf.d/net
-echo 'dns\_servers\_eth0="192.168.1.1 8.8.8.8" ' >> /etc/conf.d/net
+echo 'config\_eth0="10.0.0.50/23" ' >> /etc/conf.d/net
+echo 'routes\_eth0="default via 10.0.0.1" ' >> /etc/conf.d/net
+echo 'dns\_servers\_eth0="10.0.12.1 8.8.8.8" ' >> /etc/conf.d/net
 
 passwd
 
@@ -243,16 +227,6 @@ emerge -avt syslog-ng vixie-cron pciutils gentoolkit
 rc-update add sshd default
 rc-update add syslog-ng default
 rc-update add vixie-cron default
-```
-
-**Important**
-
-**RAID 1** 需要 **mdadm** 在启动的时候就运行，所以需要在系统安装完成之前就安装，并把它的启动级别设为 **boot** 。
-
-```
-emerge -avt mdadm
-mdadm --detail --scan >> /etc/mdadm.conf
-rc-update add mdadm boot
 ```
 
 ## 第十二步：配置引导程序
