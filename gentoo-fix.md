@@ -321,6 +321,27 @@ root hard nofile 65535
 
 
 ##　遇到过的问题　
-1.　安装新版本内核emerge sys-kernel/aufs-sources等源码时候,会提示profile need updateing等错误
+**Q**: 安装新版本内核emerge sys-kernel/aufs-sources等源码时候,会提示profile need updateing等错误
+**A**: 首先查看测试eselect profile list 的版本是否正确，测试后不是profile版本问题，切换其他的也会出现相关问题。
+后又使用etc-update命令进行更行，按照提示 选择合并所有的文件-3 to auto merge all remaining files可以解决此问题。
+
+**Q**: 启动sshd服务器之后使用ssh命令还是提示无法连接
+**A**: 排查是因为ssh5.0版本之后模式不允许root用户直接登录，需要手动开启此选项。
+
+**Q**: 中间出过几次No route to host. 无法下载portage和stage3 
+**A**: 发现有一次切换根之前没有复制/etc/resolv.conf 配置文件至/mnt/gentoo/etc目录下，导致没有办法正常解析。还有就是镜像源站点的问题，换其他的镜像站就没有错误。
+
+**Q**: This setting is Deprecated and no longer used.  Please ensure your 'sync-type' and 's
+livecd gentoo # etc-update                                                               │ync-uri' are set correctly in /etc/portage/repos.conf/gentoo.conf
+
+**A**:查看是没有配置gentoo 包的源 类似于centos系统内的yum源，如果没有源码包是无法执行env-update、emerge等命令操作
+/etc/portage/repos.conf/gentoo.conf
+**配置如下**：
+[gentoo]
+location = /usr/portage
+sync-type = rsync
+sync-uri = rsync://mirror.163.com/gentoo-portage
+auto-sync = yes
+
 
 
