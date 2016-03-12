@@ -358,11 +358,11 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 [gentoo]
 location = /usr/portage
 
-sync-type = rsync
+> sync-type = rsync
 
-sync-uri = rsync://mirror.163.com/gentoo-portage
+> sync-uri = rsync://mirror.163.com/gentoo-portage
 
-auto-sync = yes
+> auto-sync = yes
 
 
 
