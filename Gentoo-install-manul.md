@@ -377,6 +377,9 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 > auto-sync = true
 
 
+**Q**:emerge grub不成功
+
+**A**:最初以为是没有更新同步portage源的问题，后分析日志发现，系统无法识别/boot分区，手动重新挂载/boot后解决此问题。
 
 **Q**：编译内核重启之后发现系统无法启动
 
