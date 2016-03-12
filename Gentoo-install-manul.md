@@ -223,19 +223,19 @@ nano -w /etc/fstab
 
 ```
 emerge --ask --noreplace net-misc/netifrc net-misc/dhcpcd # 安装DHCP服务系统默认使用DHCP。如果使用DHCP的话，你需要安装一个DHCP客户端
-echo 'config\_eth0="10.0.0.50/23" ' >> /etc/conf.d/net   
-echo 'routes\_eth0="default via 10.0.0.1" ' >> /etc/conf.d/net
-echo 'dns\_servers\_eth0="10.0.12.1 8.8.8.8" ' >> /etc/conf.d/net
+echo 'config\_eth0="10.0.0.50/23" ' >> /etc/conf.d/net    #　网络地址
+echo 'routes\_eth0="default via 10.0.0.1" ' >> /etc/conf.d/net # 路由网关
+echo 'dns\_servers\_eth0="10.0.12.1 8.8.8.8" ' >> /etc/conf.d/net # DNS解析
 cd /etc/init.d
-ln -s net.lo net.eth0
-rc-update add net.eth0 default
+ln -s net.lo net.eth0  # 创建启动链接脚本
+rc-update add net.eth0 default # 添加开机启动
 
 passwd   # 切记修改密码
 
 useradd moxiu   # 创建新的用户
 passwd moxiu
 
-rc-update add sshs default   #　添加开启启动程序
+rc-update add sshs default   #　添加开启启动
 
 ```
 
@@ -357,8 +357,11 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 >
 [gentoo]
 location = /usr/portage
+
 sync-type = rsync
+
 sync-uri = rsync://mirror.163.com/gentoo-portage
+
 auto-sync = yes
 
 
@@ -380,5 +383,7 @@ auto-sync = yes
 **Q**:编译全部完成后 登录账户root账户无法登录
 
 **A**:密码在连击ssh之前已经设置完成，并且没有记错的情况下也是无法登录，后排查在重启之前也要需要在进行修改一次密码(此次密码问gentoo根的密码）之前修改的密码为liveCD的密码，两者密码不可重叠使用。
+
+
 
 
