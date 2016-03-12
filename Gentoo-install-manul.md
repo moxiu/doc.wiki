@@ -349,10 +349,11 @@ root hard nofile 65535
 **Q**: This setting is Deprecated and no longer used.  Please ensure your 'sync-type' and 's
 livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.conf/gentoo.conf
 
-**A**:查看是没有配置gentoo 包的源 类似于centos系统内的yum源，如果没有源码包是无法执行env-update、emerge等命令操作
+**A**:查看新版本的gentoo中的make.conf配置文件中的SYNC变量已经被废弃，需要手动配置gentoo包的源 类似于centos系统内的yum源，如果没有源码包是无法执行env-update、emerge等命令操作，需要将之前make.conf中的SYNC的变量注释掉或删掉，配置portage源。
 尝试配置了中国科学技术大学和厦门大学的portage源都是无法正常使用，后切换为163源之后才正常。
 
 /etc/portage/repos.conf/gentoo.conf
+可以配置多种方式如svn、git、rsync等
 **配置如下**：
 >
 [gentoo]
@@ -365,6 +366,16 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 
 > auto-sync = yes
 
+> [git]
+
+> location = /usr/portage
+
+sync-type = git
+
+sync-uri = git://github.com/gentoo/gentoo-portage-rsync-mirror
+
+auto-sync = true
+> 
 
 
 
@@ -384,7 +395,6 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 **Q**:编译全部完成后 登录账户root账户无法登录
 
 **A**:密码在连击ssh之前已经设置完成，并且没有记错的情况下也是无法登录，后排查在重启之前也要需要在进行修改一次密码(此次密码问gentoo根的密码）之前修改的密码为liveCD的密码，两者密码不可重叠使用。
-
 
 
 
