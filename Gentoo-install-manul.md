@@ -348,6 +348,7 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 
 /etc/portage/repos.conf/gentoo.conf
 **配置如下**：
+>
 [gentoo]
 location = /usr/portage
 sync-type = rsync
