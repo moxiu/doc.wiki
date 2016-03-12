@@ -362,11 +362,11 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 
 > sync-type = rsync
 
-> sync-uri = rsync://mirror.163.com/gentoo-portage
+> sync-uri = rsync://mirrors.163.com/gentoo-portage
 
 > auto-sync = yes
 
-> [git]
+> [git]s
 
 > location = /usr/portage
 
