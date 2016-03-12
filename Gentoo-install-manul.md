@@ -4,6 +4,9 @@
 
 **Gentoo** 的 **Minimal Install CD** 每周都会自动构建一个版本，服务器一般使用最新的 **x86\_64** 版本。 国内的镜像下载地址是：
 
+* http://mirrors.ustc.edu.cn/gentoo/
+* http://mirrors.aliyun.com/gentoo/
+* http://mirrors.xmu.edu.cn/gentoo/
 * http://mirrors.sohu.com
 * http://mirrors.163.com
 
@@ -374,6 +377,5 @@ auto-sync = yes
 **Q**:编译全部完成后 登录账户root账户无法登录
 
 **A**:密码在连击ssh之前已经设置完成，并且没有记错的情况下也是无法登录，后排查在重启之前也要需要在进行修改一次密码(此次密码问gentoo根的密码）之前修改的密码为liveCD的密码，两者密码不可重叠使用。
-
 
 
