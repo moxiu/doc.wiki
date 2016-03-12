@@ -226,6 +226,9 @@ emerge --ask --noreplace net-misc/netifrc net-misc/dhcpcd # 安装DHCP服务系�
 echo 'config\_eth0="10.0.0.50/23" ' >> /etc/conf.d/net   
 echo 'routes\_eth0="default via 10.0.0.1" ' >> /etc/conf.d/net
 echo 'dns\_servers\_eth0="10.0.12.1 8.8.8.8" ' >> /etc/conf.d/net
+cd /etc/init.d
+ln -s net.lo net.eth0
+rc-update add net.eth0 default
 
 passwd   # 切记修改密码
 
