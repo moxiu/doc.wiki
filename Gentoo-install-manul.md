@@ -345,11 +345,11 @@ root hard nofile 65535
 **Q**: 启动sshd服务器之后使用ssh命令还是提示无法连接
 
 **A**: 排查是因为ssh5.0版本之后模式不允许root用户直接登录，需要手动开启此选项。
+编辑／etc/ssh/sshd_config
 
-> 编辑／etc/ssh/sshd_config
-
-> #PermitRootLogin prohibit-password  --修改为-> PermitRootLogin yes
-
+```
+#PermitRootLogin prohibit-password  --修改为-> PermitRootLogin yes
+```
 
 
 **Q**: 中间出过几次No route to host. 无法下载portage和stage3 
