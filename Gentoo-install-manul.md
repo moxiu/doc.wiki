@@ -346,8 +346,8 @@ root hard nofile 65535
 
 **A**: 排查是因为ssh5.0版本之后模式不允许root用户直接登录，需要手动开启此选项。
 
-＞　编辑／etc/ssh/sshd_config
-＞　PermitRootLogin prohibit-password  --修改为-> PermitRootLogin yes
+＞ 编辑／etc/ssh/sshd_config
+＞ PermitRootLogin prohibit-password  --修改为-> PermitRootLogin yes
 
 
 
