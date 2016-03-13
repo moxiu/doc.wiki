@@ -338,13 +338,14 @@ root hard nofile 65535
 **Q**: 下载源码内核emerge sys-kernel/aufs-sources等源码时候,会提示profile need updateing等错误
 
 **A**: 首先查看测试eselect profile list 的版本是否正确，测试后不是profile版本问题，切换其他的也会出现相关问题。
-后又使用etc-update命令进行更行，按照提示 选择合并所有的文件-3 to auto merge all remaining files可以解决此问题。
+后又使用etc-update命令进行更行，按照提示 选择合并所有的文件 -3 to auto merge all remaining files可以解决此问题。
 
 
 
 **Q**: 启动sshd服务器之后使用ssh命令还是提示无法连接
 
 **A**: 排查是因为ssh5.0版本之后模式不允许root用户直接登录，需要手动开启此选项。
+
 ＞　编辑／etc/ssh/sshd_config
 ＞　PermitRootLogin prohibit-password  --修改为-> PermitRootLogin yes
 
