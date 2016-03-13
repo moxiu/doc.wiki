@@ -329,17 +329,6 @@ root hard nofile 65535
 
 ## 总结：遇到的问题　
 
-**Q**: 系统无法找到网卡，导致无法正常配置安装
-
-**A**:
-		lspci -k #查询到网卡的驱动模块为bnx2。
-		lsmod #查询是否加载了bnx2驱动模块。
-		rmmod bnx2 #移除加载的bnx2驱动模块。
-		modprobe bnx2 #重新加载驱动模块。
-		net-setup eth0 #设置网络。
-
-
-
 **Q**:emerge vim 等软件时候提示错误,没有查找到对应的包和依赖关系
 
 **A**: 将现有的更新到最新版本emerge --sync
