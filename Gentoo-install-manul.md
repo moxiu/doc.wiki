@@ -422,6 +422,14 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 **A**：排查了网络和portage源的问题，先后换了163、aliyun、sohu镜像源也都是提示报错，后开始尝试在make.conf内的GENTOO_MIRRORS变量更改为中国科学技术大学的镜像源之后才可以正常使用
 
 
+**Q**:编译完成之后系统正常启动，但是无法识别网卡
+**A**:
+> 
+     dmesg | grep -i net  # 查看网卡的模块
+     lsmod | grep MOD_NAME # 查看是否导入
+     modprobe -r MOD_NAME # 移除，重新导入
+     modprobe MOD_NAME 
+> 
 
 **Q**:编译全部完成后 登录账户root账户无法登录
 
