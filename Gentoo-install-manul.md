@@ -247,6 +247,9 @@ nano -w /etc/fstab
 
 ```
 emerge --ask --noreplace net-misc/netifrc net-misc/dhcpcd # 安装DHCP服务系统默认使用DHCP。如果使用DHCP的话，你需要安装一个DHCP客户端
+
+dmesg | grep -i name # 查看一下对应接口使用的网卡接口名称
+
 echo 'config\_eth0="10.0.0.50/23" ' >> /etc/conf.d/net    #　网络地址
 echo 'routes\_eth0="default via 10.0.0.1" ' >> /etc/conf.d/net # 路由网关
 echo 'dns\_servers\_eth0="10.0.12.1 8.8.8.8" ' >> /etc/conf.d/net # DNS解析
@@ -273,8 +276,13 @@ grub2-install /dev/sda  # 安装GRUB2所需的文件到/boot/grub/目录
 grub2-mkconfig -o /boot/grub/grub.cfg  #生成最终的GRUB2配置
 ```
 
+## 第十三步：安全其他软件包
 
-## 第十三步：重启进入新系统
+```
+emerge pcituls modutils eix   #　依次为lscpi，lsmod，eix命令
+```
+
+## 第十四步：重启进入新系统
 
 ```
 exit
@@ -284,10 +292,20 @@ reboot
 
 经过这样的安装有了一个最基本的系统。
 
-## 第十四步：更新系统
+## 第十五步：更新系统
 
 
 ```
+如果无法识别网卡：
+lscpi -k # 查看一下网卡是否被使用
+dmesg | grep -i network   #　查看对应的网络接口的模块是什么，我的为tg3模块
+lsmod | grep tg3  # 查看是否导入模块，导入的话重新导入，没有导入直接导入
+modprobe -r tg3
+modprobe tg3
+modprobe -r broadcom  # 此处模块也需要导入,如果不导入也是无法使用的
+modprobe broadcom
+
+
 emerge --sync
 emerge -avt gentoolkit
 emerge --update --deep --newuse -avt @world
@@ -296,7 +314,7 @@ etc-update
 ```
 完成后就把当前系统更新到最新的版本，可以开始对系统进行更详细的定制。
 
-## 第十五步：定制hostname
+## 第十六步：定制hostname
 
 修改 **/etc/conf.d/hostname** :
 
@@ -312,7 +330,7 @@ PasswordAuthentication no
 ChallengeResponseAuthentication no
 ```
 
-## 第十六步：配置系统默认参数
+## 第十七步：配置系统默认参数
 
 ### /etc/security/limits.conf
 
@@ -397,8 +415,7 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 
 **Q**:编译内核的时候WARNING... WARNING... WARNING...报错中断
 
-**A**:根据提示的信息和google搜索得知，grub2的启动分区/boot 不支持ext4文件系统，所以内核不支持，故文件系统改为ext3，但是还是报错，排查是因为没有/etc/fstab文件，需要将启动分区的/boot写入此配置文件才可以
-
+**A**:根据提示的信息和google搜索得知，grub2的启动分区/boot 不支持ext4文件系统，所以grub2不支持，只支持ext2,3文件系统 故文件系统改为ext2问题得到解决。
 
 **Q**：emerge 程序是提示Connecting to 10.206.0.2:9999....faild
 
