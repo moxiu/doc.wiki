@@ -1,4 +1,4 @@
-# Gentoo 安装手册
+
 
 ## 第一步：下载安装介质
 
@@ -134,8 +134,7 @@ USE="bindist unicode bash-completion vim-syntax jpeg png mmx sse sse2"
 添加 **GENTOO\_MIRRORS** 和 **SYNC** 参数，指定下载的镜像地址
 
 ```
-GENTOO\_MIRRORS="http://mirrors.sohu.com/gentoo/"
-SYNC="rsync://mirrors.ustc.edu.cn/gentoo-portage/"  
+GENTOO\_MIRRORS="http://mirrors.sohu.com/gentoo/"  
 ```
 
 ## 第七步：切换系统
@@ -143,11 +142,11 @@ SYNC="rsync://mirrors.ustc.edu.cn/gentoo-portage/"
 
 ```
 cd /
-mount -t proc proc /mnt/gentoo/proc
-mount -o bind /dev /mnt/gentoo/dev
-cp -L /etc/resolv.conf /mnt/gentoo/etc/
+mount -t proc proc /mnt/gentoo/proc  # 不挂载无法使用
+mount -o bind /dev /mnt/gentoo/dev   # 不挂载无法使用
+cp -L /etc/resolv.conf /mnt/gentoo/etc/ 
 chroot /mnt/gentoo /bin/bash
-env-update && source /etc/profile
+env-update && source /etc/profile    #　此处非常重要，查看是否有报错信息，一定不要有错误提示
 export PS1="(chroot) $PS1" #盘符从livecd变为(chroot)。
 ```
 
@@ -269,7 +268,6 @@ emerge -avt gentoolkit
 emerge --update --deep --newuse -avt @world
 revdep-rebuild
 etc-update
-
 ```
 完成后就把当前系统更新到最新的版本，可以开始对系统进行更详细的定制。
 
@@ -339,6 +337,8 @@ root hard nofile 65535
 **Q**: 启动sshd服务器之后使用ssh命令还是提示无法连接
 
 **A**: 排查是因为ssh5.0版本之后模式不允许root用户直接登录，需要手动开启此选项。
+＞　编辑／etc/ssh/sshd_config
+＞　PermitRootLogin prohibit-password  --修改为-> PermitRootLogin yes
 
 
 
@@ -397,6 +397,5 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 **Q**:编译全部完成后 登录账户root账户无法登录
 
 **A**:密码在连击ssh之前已经设置完成，并且没有记错的情况下也是无法登录，后排查在重启之前也要需要在进行修改一次密码(此次密码问gentoo根的密码）之前修改的密码为liveCD的密码，两者密码不可重叠使用。
-
 
 
