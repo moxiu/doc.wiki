@@ -394,7 +394,7 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 
 > auto-sync = yes
 
-> [git]s
+> [git]
 
 > location = /usr/portage
 
@@ -407,7 +407,7 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 
 **Q**:emerge grub不成功
 
-**A**:最初以为是没有更新同步portage源的问题，后分析日志发现，系统无法识别/boot分区，手动重新挂载/boot后解决此问题。
+**A**:最初以为是没有更新同步portage源的问题或者是依赖关系问题，后分析日志发现，系统无法识别/boot分区，手动重新挂载/boot后解决此问题。
 
 **Q**：编译内核重启之后发现系统无法启动
 
@@ -415,7 +415,7 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 
 **Q**:编译内核的时候WARNING... WARNING... WARNING...报错中断
 
-**A**:根据提示的信息和google搜索得知，grub2的启动分区/boot 不支持ext4文件系统，所以grub2不支持，只支持ext2,3文件系统 故文件系统改为ext2问题得到解决。
+**A**:根据提示的信息和google搜索得知，grub2的启动分区/boot 不支持ext4文件系统，只支持ext2,3文件系统 故文件系统改为ext2问题得到解决。
 
 **Q**：emerge 程序是提示Connecting to 10.206.0.2:9999....faild
 
