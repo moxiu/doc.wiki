@@ -212,8 +212,8 @@ nano -w /etc/conf.d/hostname
 
 ```
 emerge -avt gentoo-sources 
-zcat /proc/config.gz > /root/config/kernel-3.8.13.config
-genkernel --color --loglevel=5 --menuconfig --save-config --makeopts=-j9 --kernel-config=/root/config/kernel-3.8.13.config all
+zcat /proc/config.gz > /root/kernel-`uname -r`.config
+genkernel --color --loglevel=5 --menuconfig --save-config --makeopts=-j9 --kernel-config=/root/kernel-`uname -r`.config all
 ```
 
 编译后会在 /boot 目录下生成内核文件。
@@ -405,4 +405,3 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 **Q**:编译全部完成后 登录账户root账户无法登录
 
 **A**:密码在连击ssh之前已经设置完成，并且没有记错的情况下也是无法登录，后排查在重启之前也要需要在进行修改一次密码(此次密码问gentoo根的密码）之前修改的密码为liveCD的密码，两者密码不可重叠使用。
-
