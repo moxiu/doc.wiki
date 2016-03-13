@@ -214,6 +214,12 @@ nano -w /etc/conf.d/hostname
 emerge -avt gentoo-sources 
 zcat /proc/config.gz > /root/kernel-`uname -r`.config
 genkernel --color --loglevel=5 --menuconfig --save-config --makeopts=-j9 --kernel-config=/root/kernel-`uname -r`.config all
+
+确认R720网卡驱动编译进入内核
+Device Drivers ---> 
+[*] Network device support ---> 
+<M> PHY Device support and infrastructure ---> or <*> PHY Device support and infrastructure ---> 
+<M> Drivers for Broadcom PHYs or <*> Drivers for Broadcom PHYs 
 ```
 
 编译后会在 /boot 目录下生成内核文件。
