@@ -395,14 +395,14 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 
 **A**: 排查得知 在挂载/dev/ 和/sys等文件系统的时候，把liveCD和gentoo的根系统目录弄混没有正常挂载，导致系统无法罩内系统文件和设备文件。
 
-**Q**:编译内核的时候报错中断
+**Q**:编译内核的时候WARNING... WARNING... WARNING...报错中断
 
-**A**:根据提示的信息和google搜索得知，grub2的启动分区/boot 不支持ext4文件系统，所以内核不支持，故文件系统改为ext3，但是还是报错，排查是因为没有/etc/fstab文件，需要将启动分区的/boot写入此配置文件才可以，写入后内核正常编译。
+**A**:根据提示的信息和google搜索得知，grub2的启动分区/boot 不支持ext4文件系统，所以内核不支持，故文件系统改为ext3，但是还是报错，排查是因为没有/etc/fstab文件，需要将启动分区的/boot写入此配置文件才可以
 
 
 **Q**：emerge 程序是提示Connecting to 10.206.0.2:9999....faild
 
-**A**：排查了很多的方法，以为是网络和portage源的问题，先后换了163、aliyun、sohu镜像源也都是提示报错，后开始尝试在make.conf内的GENTOO_MIRRORS变量更改为中国科学技术大学的镜像源之后才可以正常使用
+**A**：排查了网络和portage源的问题，先后换了163、aliyun、sohu镜像源也都是提示报错，后开始尝试在make.conf内的GENTOO_MIRRORS变量更改为中国科学技术大学的镜像源之后才可以正常使用
 
 
 
