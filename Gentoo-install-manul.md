@@ -348,7 +348,7 @@ root hard nofile 65535
 
 > 编辑／etc/ssh/sshd_config
 
-> PermitRootLogin prohibit-password  --修改为-> PermitRootLogin yes
+> # PermitRootLogin prohibit-password  --修改为-> PermitRootLogin yes
 
 
 
