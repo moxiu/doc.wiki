@@ -276,10 +276,13 @@ grub2-install /dev/sda  # 安装GRUB2所需的文件到/boot/grub/目录
 grub2-mkconfig -o /boot/grub/grub.cfg  #生成最终的GRUB2配置
 ```
 
-## 第十三步：安全其他软件包
+## 第十三步：安全软件包
 
 ```
 emerge pcituls modutils eix   #　依次为lscpi，lsmod，eix命令
+
+其他(可选)：
+emerge cdrtools   # 使用mkisofs 如果需要制作iso光盘的话,需要使用此包。
 ```
 
 ## 第十四步：重启进入新系统
