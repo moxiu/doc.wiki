@@ -131,10 +131,29 @@ MAKEOPTS="-j3"
 USE="bindist unicode bash-completion vim-syntax jpeg png mmx sse sse2"
 ```
 
-添加 **GENTOO\_MIRRORS** 和 **SYNC** 参数，指定下载的镜像地址
+添加 **GENTOO\_MIRRORS** 和 参数，指定下载的镜像地址
 
 ```
 GENTOO\_MIRRORS="http://mirrors.sohu.com/gentoo/"  
+```
+
+添加 **Poatage源** 
+```
+mkdir /etc/portage/repos.conf/
+
+添加如下：
+vim /etc/portage/repos.conf/gentoo.conf
+[gentoo]
+
+location = /usr/portage
+
+sync-type = rsync
+
+sync-uri = rsync://mirrors.163.com/gentoo-portage
+
+auto-sync = yes
+
+
 ```
 
 ## 第七步：切换系统
@@ -397,5 +416,4 @@ livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.co
 **Q**:编译全部完成后 登录账户root账户无法登录
 
 **A**:密码在连击ssh之前已经设置完成，并且没有记错的情况下也是无法登录，后排查在重启之前也要需要在进行修改一次密码(此次密码问gentoo根的密码）之前修改的密码为liveCD的密码，两者密码不可重叠使用。
-
 
