@@ -306,12 +306,6 @@ PasswordAuthentication no
 ChallengeResponseAuthentication no
 ```
 
-使用 **ssh** 命令登录到机器的命令时使用 **-i** 和 **-p** 两个参数：
-
-```
-ssh -i .ssh/id\_rsa.dashboard -p 18402 root@222.92.255.228
-```
-
 ## 第十六步：配置系统默认参数
 
 ### /etc/security/limits.conf
