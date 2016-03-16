@@ -322,10 +322,12 @@ insert() 命令的基本语法如下：
 	
 > 如果集合在数据库中不存在，那么MongoDB 将创建此集合，然后把它插入文档。
 
-**查看文档**：
+**查看状态**：
+
+* 查看集合状态:
 	
-	> db.mycol.stats()
-	{
+		> db.mycol.stats()
+		{
         "ns" : "Moxiu.mxcol",
         "count" : 0,
         "size" : 0,
@@ -342,8 +344,38 @@ insert() 命令的基本语法如下：
                 "_id_" : 8176
         },
         "ok" : 1
-	}
+		}
 
+* 查看数据库状态:
+
+		> db.stats()
+		{
+	        "db" : "Moxiu",
+	        "collections" : 5,
+	        "objects" : 13,
+	        "avgObjSize" : 67.6923076923077,
+	        "dataSize" : 880,
+	        "storageSize" : 36864,
+	        "numExtents" : 5,
+	        "indexes" : 3,
+	        "indexSize" : 24528,
+	        "fileSize" : 67108864,
+	        "nsSizeMB" : 16,
+	        "extentFreeList" : {
+	                "num" : 0,
+	                "totalSize" : 0
+	        },
+	        "dataFileVersion" : {
+	                "major" : 4,
+	                "minor" : 22
+	        },
+	        "ok" : 1
+		}
+	
+* 查看数据库服务器状态:
+
+		db.serverStatus()
+		
 **查询集合**:
 
 基本的find()方法语法如下
@@ -352,19 +384,27 @@ insert() 命令的基本语法如下：
 find() 方法将在非结构化的方式显示所有的文件。
 
 
-示例1:显示第一个
+* 示例1:显示第一个匹配条件
 
-	> db.mxcol.findOne()
-	{
+		> db.mxcol.findOne()
+		{
         "_id" : ObjectId("56e96ed4a70cf45374075b40"),
         "title" : "MongiDB Overview",
         "by" : "Moxiu",
         "website" : "www.moxiu.com"
-	}
+		}
 
-	> db.mxcol.find()
-	{ "_id" : ObjectId("56e96ed4a70cf45374075b40"), "title" : "MongiDB Overview", "by" : "Moxiu", "website" : "www.moxiu.com" }
+		> db.mxcol.find()
+		{ "_id" : ObjectId("56e96ed4a70cf45374075b40"), "title" : "MongiDB Overview", "by" : "Moxiu", "website" : "www.moxiu.com" }
 	
+
+* 示例2:显示所有的匹配条件
+		
+		> db.mxcol.find()
+		{ "_id" : ObjectId("56e96ed4a70cf45374075b40"), "title" : "MongiDB Overview", "by" : "Moxiu", "website" : "www.moxiu.com" }
+		
+		
+		
 
 
 
