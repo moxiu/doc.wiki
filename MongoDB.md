@@ -43,7 +43,8 @@ MongoDB
 字段的集合的文档，可以容纳不同类型的数据。
 ```
 
-
+RDBMS术语使用和MongoDB术语的关系:
+![enter image description here](https://img3.doubanio.com/view/photo/photo/public/p2325328690.jpg)
 
 
 
