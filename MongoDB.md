@@ -141,7 +141,7 @@ MongoDB数据库的mongod.conf配置文件从2.6这个版本后就没有再使�
 
 ## 三、MongoDB基本使用
 
-###1.文档介绍
+###1.介绍
 在文件的形式MongoDB的存储数据，这是类JSON字段和值对。文件是类似于编程语言，与值关联键（例如词典，散列，地图，和关联数组）的结构。在形式上，MongoDB的文档文件BSON。 BSON是JSON的额外的类型信息的二进制表示。
 
 JSON文档格式：
@@ -177,7 +177,44 @@ MongoDB很多用到数据结构的地方都用的文档，包括：
 * 索引定义, 用来指定索引所用到的字段.
 * 一些MongoDB命令的输出结果.
 
+####1.4 数据类型
+
+MongoDB支持许多数据类型的列表：
+
+* String : 这是最常用的数据类型来存储数据。在MongoDB中的字符串必须是有效的UTF-8。
+
+* Integer : 这种类型是用来存储一个数值。整数可以是32位或64位，这取决于您的服务器。
+
+* Boolean : 此类型用于存储一个布尔值 (true/ false) 。
+
+* Double : 这种类型是用来存储浮点值。
+
+* Min/ Max keys : 这种类型被用来对BSON元素的最低和最高值比较。
+
+* Arrays : 使用此类型的数组或列表或多个值存储到一个键。
+
+* Timestamp : 时间戳。这可以方便记录时的文件已被修改或添加。
+
+* Object : 此数据类型用于嵌入式的文件。
+
+* Null : 这种类型是用来存储一个Null值。
+
+* Symbol : 此数据类型用于字符串相同，但它通常是保留给特定符号类型的语言使用。
+
+* Date : 此数据类型用于存储当前日期或时间的UNIX时间格式。可以指定自己的日期和时间，日期和年，月，日到创建对象。
+
+* Object ID : 此数据类型用于存储文档的ID。
+
+* Binary data : 此数据类型用于存储二进制数据。
+
+* Code : 此数据类型用于存储到文档中的JavaScript代码。
+
+* Regular expression : 此数据类型用于存储正则表达式
+
+
 ###2.基础命令
+
+####2.1 小试牛刀
 启动mongodb客户端:
 
 	~$ mongo
@@ -207,13 +244,128 @@ MongoDB很多用到数据结构的地方都用的文档，包括：
 	Moxiu  0.078GB
 	local  0.078GB
 	test   0.078GB
+
+查看数据库状态:
+	
+	> db.stats()
+	{
+        "db" : "Moxiu",
+        "collections" : 4,
+        "objects" : 9,
+        "avgObjSize" : 62.22222222222222,
+        "dataSize" : 560,
+        "storageSize" : 28672,
+        "numExtents" : 4,
+        "indexes" : 2,
+        "indexSize" : 16352,
+        "fileSize" : 67108864,
+        "nsSizeMB" : 16,
+        "extentFreeList" : {
+                "num" : 0,
+                "totalSize" : 0
+        },
+        "dataFileVersion" : {
+                "major" : 4,
+                "minor" : 22
+        },
+        "ok" : 1
 	
 删除一个现有的数据库
 > 将删除选定(use使用)的数据库,如果还没有选择任何数据库，然后它会删除默认的'test'数据库
 	
 	> db.dropDatabase()
 	{ "dropped" : "Moxiu", "ok" : 1 }
-	 
+	
+
+
+####2.2 一展身手
+	
+**创建集合**：
+
+基本的 createCollection() 命令语法如下：
+	
+	db.createCollection(name, options)
+
+在命令中, name 是要创建的集合的名称. Options 是一个文件，用于指定配置的集合
+
+![enter image description here](https://img3.doubanio.com/view/photo/photo/public/p2325366390.jpg)	 
+选项​​参数是可选的，所以只需要到指定的集合名称。以下是可以使用的选项列表：
+![enter image description here](https://img1.doubanio.com/view/photo/photo/public/p2325366389.jpg)	
+
+创建Collection示例：
+
+	> use Moxiu
+	switched to db Moxiu
+	> db.createCollection("mxcol")
+	{ "ok" : 1 }
+	
+查看创建的Collection:
+
+	> show collections
+	Moxiu
+	boy
+	mxcol
+	system.indexes
+	
+
+
+**插入文档**：
+
+insert() 命令的基本语法如下：
+
+	db.COLLECTION_NAME.insert(document)
+	
+文档插入示例:
+
+	> db.mycol.insert({title:"MongiDBOverview",by:"Moxiu",website:"www.moxiu.com"})
+	WriteResult({ "nInserted" : 1 })
+	
+> 如果集合在数据库中不存在，那么MongoDB 将创建此集合，然后把它插入文档。
+
+**查看文档**：
+	
+	> db.mycol.stats()
+	{
+        "ns" : "Moxiu.mxcol",
+        "count" : 0,
+        "size" : 0,
+        "numExtents" : 1,
+        "storageSize" : 8192,
+        "lastExtentSize" : 8192,
+        "paddingFactor" : 1,
+        "paddingFactorNote" : "paddingFactor is unused and unmaintained in 3.0. It remains hard coded to 1.0 for compatibility only.",
+        "userFlags" : 1,
+        "capped" : false,
+        "nindexes" : 1,
+        "totalIndexSize" : 8176,
+        "indexSizes" : {
+                "_id_" : 8176
+        },
+        "ok" : 1
+	}
+
+**查询集合**:
+
+基本的find()方法语法如下
+
+	db.COLLECTION_NAME.find()
+find() 方法将在非结构化的方式显示所有的文件。
+
+
+示例1:显示第一个
+
+	> db.mxcol.findOne()
+	{
+        "_id" : ObjectId("56e96ed4a70cf45374075b40"),
+        "title" : "MongiDB Overview",
+        "by" : "Moxiu",
+        "website" : "www.moxiu.com"
+	}
+
+	> db.mxcol.find()
+	{ "_id" : ObjectId("56e96ed4a70cf45374075b40"), "title" : "MongiDB Overview", "by" : "Moxiu", "website" : "www.moxiu.com" }
+	
+
 
 
 
