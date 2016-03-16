@@ -322,6 +322,12 @@ insert() 命令的基本语法如下：
 	
 > 如果集合在数据库中不存在，那么MongoDB 将创建此集合，然后把它插入文档。
 
+
+插入文档中，如果我们不指定_id参数，然后MongoDB 本文档分配一个独特的ObjectId。
+
+_id 是12个字节的十六进制数，唯一一个集合中的每个文档。 12个字节被划分如下：
+
+	_id: ObjectId(4 bytes timestamp, 3 bytes machine id, 2 bytes process id, 3 bytes incrementer)
 **查看状态**：
 
 * 查看集合状态:
@@ -374,7 +380,7 @@ insert() 命令的基本语法如下：
 	
 * 查看数据库服务器状态:
 
-		db.serverStatus()
+		> db.serverStatus()
 		
 **查询集合**:
 
@@ -403,6 +409,33 @@ find() 方法将在非结构化的方式显示所有的文件。
 		> db.mxcol.find()
 		{ "_id" : ObjectId("56e96ed4a70cf45374075b40"), "title" : "MongiDB Overview", "by" : "Moxiu", "website" : "www.moxiu.com" }
 		
+**更新集合**:
+
+update() 方法的基本语法如下:
+
+	db.COLLECTION_NAME.update(SELECTIOIN_CRITERIA, UPDATED_DATA)
+		
+示例：
+	
+	> db.mxcol.update({'title':'MongoDB Overview'},{$set:{'title':'Moxiu MongDB Cluster'}})
+
+**删除文档**:
+
+remove() 方法用于从集合中删除文档。remove() 方法接受两个参数。
+
+* deletion criteria :（可选）删除标准，根据文件将被删除。
+
+* justOne : （可选）如果设置为true或1，然后只删除一个文件。
+
+基本语法remove()方法如下
+
+	db.COLLECTION_NAME.remove(DELLETION_CRITTERIA)
+
+示例：
+	
+	> db.mycol.remove({'title':'Moxiu MongoDB Cluster'})
+		
+
 		
 		
 
