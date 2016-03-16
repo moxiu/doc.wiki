@@ -44,6 +44,7 @@ MongoDB
 ```
 
 RDBMS术语使用和MongoDB术语的关系:
+
 ![enter image description here](https://img3.doubanio.com/view/photo/photo/public/p2325328690.jpg)
 
 
