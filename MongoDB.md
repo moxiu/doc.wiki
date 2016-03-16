@@ -177,7 +177,42 @@ MongoDB很多用到数据结构的地方都用的文档，包括：
 * 索引定义, 用来指定索引所用到的字段.
 * 一些MongoDB命令的输出结果.
 
+###2.基础命令
+启动mongodb客户端:
 
+	~$ mongo
+	
+创建一个新的数据库，如果它不存在，否则将返回现有的数据库:
+
+	> use Moxiu
+	switched to db Moxiu
+检查当前选择的数据库:
+
+	> db
+	Moxiu
+检查数据库列表:
+
+	> show dbs
+	local  0.078GB
+	test   0.078GB
+	
+创建的数据库Moxiu 列表中是不存在的。要显示的数据库，需要把它插入至少一个文件。
+
+	> db.boy.insert({name:"xiangming"})
+	WriteResult({ "nInserted" : 1 })
+	
+再次检查数据库列表:
+
+	> show dbs
+	Moxiu  0.078GB
+	local  0.078GB
+	test   0.078GB
+	
+删除一个现有的数据库
+> 将删除选定(use使用)的数据库,如果还没有选择任何数据库，然后它会删除默认的'test'数据库
+	
+	> db.dropDatabase()
+	{ "dropped" : "Moxiu", "ok" : 1 }
 	 
 
 
