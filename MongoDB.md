@@ -292,14 +292,14 @@ MongoDB支持许多数据类型的列表：
 选项​​参数是可选的，所以只需要到指定的集合名称。以下是可以使用的选项列表：
 ![enter image description here](https://img1.doubanio.com/view/photo/photo/public/p2325366389.jpg)	
 
-创建Collection示例：
+创建集合示例：
 
 	> use Moxiu
 	switched to db Moxiu
 	> db.createCollection("mxcol")
 	{ "ok" : 1 }
 	
-查看创建的Collection:
+查看创建的集合:
 
 	> show collections
 	Moxiu
@@ -431,7 +431,7 @@ remove() 方法用于从集合中删除文档。remove() 方法接受两个参�
 
 	db.COLLECTION_NAME.remove(DELLETION_CRITTERIA)
 
-示例：
+删除文档示例：
 	
 	> db.mycol.remove({'title':'Moxiu MongoDB Cluster'})
 		
