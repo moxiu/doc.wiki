@@ -984,7 +984,47 @@ mongodb默认是从主节点读写数据的，副本节点上不允许读，需�
 
 
 ####3.3 Sharding集群搭建
-		
+
+物理部署图:
+
+![](http://www.chinacloud.cn/upload/2014-04/1404251357390610.png)
+各组件：mongos3个,config server3个,数据分3片shard server3个,每个shard有一个副本一个仲裁也就是3*2=6个,总共需要部署15个实例
+
+三台主机:
+
+```
+10.0.0.50
+10.0.0.148
+10.0.0.149
+```
+
+创建数据目录:
+
+```
+mkdir -pv /data/testdb/{mongos/log,config/{log,data}}
+mkdir -pv /data/testdb/{shard1/{log,data},shard2/{log,data},shard3/{log,data}}
+```
+
+端口规划:
+
+```
+mongos 20000
+config server 21000
+shard1 22001
+shard2 22002
+shard3 22003
+```
+
+每一台服务器分别启动配置服务器:
+
+```
+> mongod --configsvr --dbpath /data/testdb/config/data --port 21000 --logpath /data/testdb/config/log/config.log --fork
+	......
+	......
+child process started successfully, parent exiting
+```
+
+每一台服务器分别启动mongos服务器:
 
 
 
