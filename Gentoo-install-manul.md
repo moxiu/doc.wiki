@@ -1,899 +1,348 @@
-## 一、关于MongoDB
+# Gentoo 安装手册
 
-　　MongoDB是一个基于分布式文件存储的数据库。由C++语言编写。旨在为WEB应用提供可扩展的高性能数据存储解决方案。 MongoDB是一个介于关系数据库和非关系数据库之间的产品，是非关系数据库当中功能最丰富，最像关系数据库的。他支持的数据结构非常松散，是类似json的bjson格式，因此可以存储比较复杂的数据类型。Mongo最大的特点是他支持的查询语言非常强大，其语法有点类似于面向对象的查询语言，几乎可以实现类似关系数据库单表查询的绝大部分功能，而且还支持对数据建立索引。
+## 第一步：下载安装介质
 
->  JSON：JavaScript Object Natations
+**Gentoo** 的 **Minimal Install CD** 每周都会自动构建一个版本，服务器一般使用最新的 **x86\_64** 版本。 国内的镜像下载地址是：
 
-        
-###1.MongoDB特点
-MongoDB
-	
-* 所用语言：C++
-* 特点：保留了SQL一些友好的特性（查询，索引）。
-* 使用许可： AGPL（发起者： Apache）
-* 协议： Custom, binary（ BSON）
-* Master/slave复制（支持自动错误恢复，使用 sets 复制）
-* 内建分片机制
-* 支持 javascript表达式查询
-* 可在服务器端执行任意的 javascript函数
-* update-in-place支持比CouchDB更好
-* 在数据存储时采用内存到文件映射
-* 对性能的关注超过对功能的要求
-* 建议最好打开日志功能（参数 –journal）
-* 在32位操作系统上，数据库大小限制在约2.5Gb
-* 空数据库大约占 192Mb
-* 采用 GridFS存储大数据或元数据（不是真正的文件系统）
+* http://mirrors.sohu.com
+* http://mirrors.163.com
 
-###2.MongoDB基本概念
-数据库：
+## 第二步：启动机器，设置网络环境和开启 SSH 服务
 
+用 **Minimal Install CD** 光盘启动进入到 **livecd** 的环境，进入liveCD之前会提示boot交互式提示符，需要键入：
 ```
-数据库是一个物理容器集合。每个数据库都有自己的一套文件系统上的文件。一个单一的MongoDB服务器通常有多个数据库。
-```
- 
-集合:
-
-```
-集合是一组MongoDB的文档。它相当于一个RDBMS表。收集存在于一个单一的数据库。集合不执行模式。集合内的文档可以有不同的领域。通常情况下，一个集合中的所有文件是相同或相关的目的。 
+gentoo dopcmcia
 ```
 
-文档:
+在安装后需要设置网络环境,通过命令 **ifconfig** 命令检查机器是否分配到IP。
+
+可以通过下面的几条命令自行设置，也可以使用 **net-setup** 命令进行设置：
 
 ```
-文档是一组键 - 值对.文件动态模式。动态模式是指，在相同集合中的文档不需要具有相同的字段或结构组的公共字段的集合的文档，可以容纳不同类型的数据。
+ifconfig eno1 10.0.0.50/23 #设置IP地址
+route add default gw 10.0.0.1 #设置网关
+echo nameserver 10.0.12.1 > /etc/resolv.conf #设置域名解析服务器
 ```
 
-
-RDBMS术语使用和MongoDB术语的关系:
-
-![enter image description here](https://img3.doubanio.com/view/photo/photo/public/p2325328690.jpg)
-
-## 二、安装MongoDB
-
-###1.安装前环境准备：
-
+net-setup(可选）
 ```
-	1.确保可以访问互联网并且解析正常 
-	2.配置好Gentoo的Portage源 
-	3.根据需要选择USE标记和MongoDB版本
+net-setup eno1
 ```
 
-####1.1 配置网络环境
+启动 **SSH** 服务：
 
 ```
-~$ echo “config_eno1="10.0.0.50/23"” >> /etc/conf.d/net
-~$ echo "routes_eno1="default via 10.0.0.1"" >> /etc/conf.d/net
-~$ echo "nameserver=8.8.8.8" >> /etc/resolv.conf
-```	
-验证网络环境：
+vim /etc/ssh/sshd_config   # 允许root用户登录
+  #PermitRootLogin prohibit-password  --修改为-> PermitRootLogin yes
 
-	~$ ping www.baidu.com
-	
-####1.2 配置Portage源
-	~$ echo "GENTOO_MIRRORS="http://mirrors.ustc.edu.cn/gentoo/""
-	~$ mdir /etc/portage/repos.conf
-	~$ vim /etc/portage/repos.conf/gentoo.conf
-		[DEFAULT]
-		main-repo = gentoo
-		
-		[gentoo]
-		location = /usr/portage
-		sync-type = rsync
-		sync-uri = rsync://mirrors.163.com/gentoo-portage/
-		auto-sync = yes
-		
-####1.3 选择版本和USE标记
-查看可用版本需要先安装eix命令
-
-	~$ emerge -av eix
-
-使用eix查看MongoDB可用版本：
-
-![enter image description here](https://img3.doubanio.com/view/photo/photo/public/p2325332305.jpg)
-
-登录[官网](packages.gentoo.org)查看dev-db/mongodb可用USE标记：
-
-![enter image description here](https://img3.doubanio.com/view/photo/photo/public/p2325332451.jpg)
-
-```
-~$ echo "=dev-db/mongodb-3.0.8 mms-agent" > /etc/portage/package.use/mongodb
-```
-> USE标记：	
-> 　　mms-agent: Install the MongoDB Monitoring Service agent/安装MongoDB的监视服务代理
-
-
-###2.安装MongoDB
-	~$ emerge -av =dev-db/mongodb-3.0.8
-	
-> 如果要指定安装包的版本 需要 =PACKAGE_NAME-VERSION
-
-####2.1 查看安装后生成的文件
-需要使用命令equery或qlist命令去查看生成的文件：
-
-	~$ emerge -av gentoolkit       # equery
-	~$ emerge -av portage-utils    # qlist
-
-####2.2 mongodb.conf配置文件
-MongoDB数据库的mongod.conf配置文件从2.6这个版本后就没有再使用key=value这种模式了，而是转而使用YAML这种格式。
-关于YAML这种模式的配置格式，可以参考以下网址：[http://www.yaml.org/](http://www.yaml.org/)
-	
-
-	storage:
-   	 dbPath: "/var/lib/mongodb"　　　　　　　　　# 数据目录路径
- 
-	systemLog:
-   		 destination: file
-   	 	 path: "/var/log/mongodb/mongodb.log"  #日志文件路径
-	net:
-   	 	port: 27017                            # 监听的端口
-   	 	bindIp: 127.0.0.1                      # 监听的地址
-   	 
-> 更多内容请看官方文档：[**传送门**](https://docs.mongodb.org/manual/reference/configuration-options/)
-   
-
-####2.3 启动服务及添加开启启动
-	~$ rc-service mongodb status		    # 当前mongodb服务状态
-		 * status: stopped
-	~$ rc-service mongodb start          # 启动mongodb服务
-		 * /run/mongodb: creating directory
-		 * /run/mongodb: correcting owner
-		 * Starting mongodb ...                                                                                                                                                                               			[ ok ]
-	~$ rc-update add mongodb default     # 添加开机启动
-		 * service mongodb added to runlevel default
-> /etc/init.d/mongo   为mongodb客户端命令　　　　　　　　　　　　　　　　　　　　　
-> /etc/init.d/mongd   为mongodb服务端命令
-
-## 三、MongoDB基本使用
-
-###1.介绍
-　　在文件的形式MongoDB的存储数据，这是类JSON字段和值对。文件是类似于编程语言，与值关联键（例如词典，散列，地图，和关联数组）的结构。在形式上，MongoDB的文档文件BSON。 BSON是JSON的额外的类型信息的二进制表示。
-
-JSON文档格式：
-	
-	{ "item": "pencil", "qty": 500, "type": "no.2" }
-	
-![enter image description here](https://img1.doubanio.com/view/photo/photo/public/p2325346758.jpg)
-
-####1.1 文档使用注意项
-
-* 　文档都使用{}括起来
-* 　字串需要加引号
-* 　使用键值对，之间使用逗号分隔
-* 　文档中的键/值对是有序的。
-* 　文档中的值不仅可以是在双引号里面的字符串，还可以是其他几种数据类型(甚至可以是整个嵌入的文档)。
-* 　MongoDB区分类型和大小写。
-* 　MongoDB的文档不能有重复的键。
-* 　文档的键是字符串。除了少数例外情况，键可以使用任意UTF-8字符。
-
-####1.2 文档键命名规范
-
-* 　键不能含有\0 (空字符)。这个字符用来表示键的结尾。
-* 　.和$有特别的意义，只有在特定环境下才能使用。
-* 　以下划线"_"开头的键是保留的(不是严格要求的)。
-
-
-####1.3 文档应用范围
-MongoDB很多用到数据结构的地方都用的文档，包括：
-
-* 所有数据库记录。
-* 查询条件, 用于选定读，更新和删除操作的记录。
-* 更新操作, 指定需要修改的字段以及如何修改。
-* 索引定义, 用来指定索引所用到的字段.
-* 一些MongoDB命令的输出结果.
-
-####1.4 数据类型
-
-MongoDB支持许多数据类型的列表：
-
-* String : 这是最常用的数据类型来存储数据。在MongoDB中的字符串必须是有效的UTF-8。
-
-* Integer : 这种类型是用来存储一个数值。整数可以是32位或64位，这取决于您的服务器。
-
-* Boolean : 此类型用于存储一个布尔值 (true/ false) 。
-
-* Double : 这种类型是用来存储浮点值。
-
-* Min/ Max keys : 这种类型被用来对BSON元素的最低和最高值比较。
-
-* Arrays : 使用此类型的数组或列表或多个值存储到一个键。
-
-* Timestamp : 时间戳。这可以方便记录时的文件已被修改或添加。
-
-* Object : 此数据类型用于嵌入式的文件。
-
-* Null : 这种类型是用来存储一个Null值。
-
-* Symbol : 此数据类型用于字符串相同，但它通常是保留给特定符号类型的语言使用。
-
-* Date : 此数据类型用于存储当前日期或时间的UNIX时间格式。可以指定自己的日期和时间，日期和年，月，日到创建对象。
-
-* Object ID : 此数据类型用于存储文档的ID。
-
-* Binary data : 此数据类型用于存储二进制数据。
-
-* Code : 此数据类型用于存储到文档中的JavaScript代码。
-
-* Regular expression : 此数据类型用于存储正则表达式
-
-
-###2.基础命令
-
-####2.1 小试牛刀
-启动mongodb客户端:
-
-	~$ mongo
-	
-创建一个新的数据库，如果它不存在，否则将返回现有的数据库:
-
-	> use Moxiu
-	switched to db Moxiu
-检查当前选择的数据库:
-
-	> db
-	Moxiu
-检查数据库列表:
-
-	> show dbs
-	local  0.078GB
-	test   0.078GB
-	
-创建的数据库Moxiu 列表中是不存在的。要显示的数据库，需要把它插入至少一个文件。
-
-	> db.boy.insert({name:"xiangming"})
-	WriteResult({ "nInserted" : 1 })
-	
-再次检查数据库列表:
-
-	> show dbs
-	Moxiu  0.078GB
-	local  0.078GB
-	test   0.078GB
-
-查看数据库状态:
-	
-	> db.stats()
-	{
-        "db" : "Moxiu",
-        "collections" : 4,
-        "objects" : 9,
-        "avgObjSize" : 62.22222222222222,
-        "dataSize" : 560,
-        "storageSize" : 28672,
-        "numExtents" : 4,
-        "indexes" : 2,
-        "indexSize" : 16352,
-        "fileSize" : 67108864,
-        "nsSizeMB" : 16,
-        "extentFreeList" : {
-                "num" : 0,
-                "totalSize" : 0
-        },
-        "dataFileVersion" : {
-                "major" : 4,
-                "minor" : 22
-        },
-        "ok" : 1
-	
-删除一个现有的数据库
-> 将删除选定(use使用)的数据库,如果还没有选择任何数据库，然后它会删除默认的'test'数据库
-	
-	> db.dropDatabase()
-	{ "dropped" : "Moxiu", "ok" : 1 }
-	
-
-
-####2.2 一展身手
-	
-**创建集合**：
-
-基本的 createCollection() 命令语法如下：
-	
-	db.createCollection(name, options)
-
-在命令中, name 是要创建的集合的名称. Options 是一个文件，用于指定配置的集合
-
-![enter image description here](https://img3.doubanio.com/view/photo/photo/public/p2325366390.jpg)	 
-
-选项​​参数是可选的，所以只需要到指定的集合名称。以下是可以使用的选项列表：
-
-![enter image description here](https://img1.doubanio.com/view/photo/photo/public/p2325366389.jpg)	
-
-创建集合示例：
-
-	> use Moxiu
-	switched to db Moxiu
-	> db.createCollection("mxcol")
-	{ "ok" : 1 }
-	
-查看创建的集合:
-
-	> show collections
-	Moxiu
-	boy
-	mxcol
-	system.indexes
-	
-
-
-**插入文档**：
-
-insert() 命令的基本语法如下：
-
-	db.COLLECTION_NAME.insert(document)
-	
-文档插入示例:
-
-	> db.mycol.insert({title:"MongiDBOverview",by:"Moxiu",website:"www.moxiu.com"})
-	WriteResult({ "nInserted" : 1 })
-	
-> 如果集合在数据库中不存在，那么MongoDB 将创建此集合，然后把它插入文档。
-
-
-插入文档中，如果我们不指定_id参数，然后MongoDB 本文档分配一个独特的ObjectId。
-
-_id 是12个字节的十六进制数，唯一一个集合中的每个文档。 12个字节被划分如下：
-
-	_id: ObjectId(4 bytes timestamp, 3 bytes machine id, 2 bytes process id, 3 bytes incrementer)
-**查看状态**：
-
-* 查看集合状态:
-	
-		> db.mycol.stats()
-		{
-        "ns" : "Moxiu.mxcol",
-        "count" : 0,
-        "size" : 0,
-        "numExtents" : 1,
-        "storageSize" : 8192,
-        "lastExtentSize" : 8192,
-        "paddingFactor" : 1,
-        "paddingFactorNote" : "paddingFactor is unused and unmaintained in 3.0. It remains hard coded to 1.0 for compatibility only.",
-        "userFlags" : 1,
-        "capped" : false,
-        "nindexes" : 1,
-        "totalIndexSize" : 8176,
-        "indexSizes" : {
-                "_id_" : 8176
-        },
-        "ok" : 1
-		}
-
-* 查看数据库状态:
-
-		> db.stats()
-		{
-	        "db" : "Moxiu",
-	        "collections" : 5,
-	        "objects" : 13,
-	        "avgObjSize" : 67.6923076923077,
-	        "dataSize" : 880,
-	        "storageSize" : 36864,
-	        "numExtents" : 5,
-	        "indexes" : 3,
-	        "indexSize" : 24528,
-	        "fileSize" : 67108864,
-	        "nsSizeMB" : 16,
-	        "extentFreeList" : {
-	                "num" : 0,
-	                "totalSize" : 0
-	        },
-	        "dataFileVersion" : {
-	                "major" : 4,
-	                "minor" : 22
-	        },
-	        "ok" : 1
-		}
-	
-* 查看数据库服务器状态:
-
-		> db.serverStatus()
-		
-**查询集合**:
-
-基本的find()方法语法如下
-
-	db.COLLECTION_NAME.find()
-find() 方法将在非结构化的方式显示所有的文件。
-
-
-* 示例1:显示第一个匹配条件
-
-		> db.mxcol.findOne()
-		{
-        "_id" : ObjectId("56e96ed4a70cf45374075b40"),
-        "title" : "MongoDB Overview",
-        "by" : "Moxiu",
-        "website" : "www.moxiu.com"
-		}
-
-		> db.mxcol.find()
-		{ "_id" : ObjectId("56e96ed4a70cf45374075b40"), "title" : "MongiDB Overview", "by" : "Moxiu", "website" : "www.moxiu.com" }
-	
-
-* 示例2:显示所有的匹配条件
-		
-		> db.mxcol.find()
-		{ "_id" : ObjectId("56e96ed4a70cf45374075b40"), "title" : "MongiDB Overview", "by" : "Moxiu", "website" : "www.moxiu.com" }
-		
-**更新集合**:
-
-update() 方法的基本语法如下:
-
-	db.COLLECTION_NAME.update(SELECTIOIN_CRITERIA, UPDATED_DATA)
-		
-示例：
-	
-	> db.mxcol.update({'title':'MongoDB Overview'},{$set:{'title':'Moxiu MongDB Cluster'}})
-
-**删除文档**:
-
-remove() 方法用于从集合中删除文档。remove() 方法接受两个参数。
-
-* deletion criteria :（可选）删除标准，根据文件将被删除。
-
-* justOne : （可选）如果设置为true或1，然后只删除一个文件。
-
-基本语法remove()方法如下
-
-	db.COLLECTION_NAME.remove(DELLETION_CRITTERIA)
-
-删除文档示例：
-	
-	> db.mycol.remove({'title':'Moxiu MongoDB Cluster'})
-	
-	
-	
-## 四、MongoDB集群
-　　高可用性H.A(High Availability)指的是通过尽量缩短因日常维护操作（计划）和突发的系统崩溃(非计划)所导致的停机时间，以提高系统和应用的可用性。它与被认为是不间断操作的容错技术有所不同。HA系统是目前企业防止核心计算机系统因故障停机的最有效手段。
-
-MongoDB集群的三种工作方式:
-
-* 主从方式(Master-Slaver)
-* 副本集方式(Replica Set)
-* 数据分片方式(Sharding)
-
-###1.主从(Master-Slaver)
-
-主从架构:
-
-![   ](https://img3.doubanio.com/view/photo/photo/public/p2325464231.jpg)
-
-
-主从架构一般用于备份或者做读写分离。由两种角色构成：
-
-* 主(Master):可读可写，当数据有修改的时候，会将oplog同步到所有连接的salve上去。
-* 从(Slave):只读不可写，自动从Master同步数据。
-
-
-> mongoDB官方已经不建议使用主从模式了，替代方案是采用副本集的模式。
-
-
-### 2.副本集(Replica Set)
-　　为了防止单点故障就需要引副本,当发生硬件故障或者其它原因造成的宕机时,可以使用副本进行恢复,最好能够自动的故障转移。有时引入副本是为了读写分离,将读的请求分流到副本上,减轻主的读压力。而Mongodb的Replica Set都能满足这些要求。
-
-####2.1 介绍
-
-副本集是一堆实例的集合有着同样的数据内容。包含三类角色:
-
-
-主节点(Primary)
-
-```
-接收所有的写请求，然后把修改同步到所有Secondary。一个Replica Set只能有一个Primary节点，当Primar挂掉后，其他Secondary或者Arbiter节点会重新选举出来一个主节点。默认读请求也是发到Primary节点处理的，需要转发到Secondary需要客户端修改一下连接配置。
+/etc/init.d/sshd start #启动ssh服务
 ```
 
-副本节点(Secondary)
+设置 **root** 用户的密码：
+
 
 ```
-与主节点保持同样的数据集。当主节点挂掉的时候，参与选主。
+passwd
 ```
 
-仲裁者(Arbiter)
+现在可以使用 **PuTTY** 或者 **Terminal** 远程登录到机器进行安装。
+
+
+## 第三步：准备使用 fdisk 命令对硬盘分区
 
 ```
-不保有数据，不参与选主，只进行选主投票。使用Arbiter可以减轻数据存储的硬件需求，Arbiter跑起来几乎没什么大的硬件资源需求，但重要的一点是，在生产环境下它和其他数据节点不要部署在同一台机器上。
-```
-
-> 注意:一个自动故障转移的Replica Set节点数必须为奇数，目的是选主投票的时候要有一个大多数才能进行选主决策。
-
-####2.2 架构
-
-副本级架构:
-
-![](https://img1.doubanio.com/view/photo/photo/public/p2325472144.jpg)
-
-
-主服务器负责整个副本集的读写,副本集定期同步数据备份,一但主节点挂掉,副本节点就会选举一个新的主服务器,这一切对于应用服务器不需要关心。副本集中的副本节点在主节点挂掉后通过心跳机制检测到后,就会在集群内发起主节点的选举机制,自动选举一位新的主服务器
-
-![](https://img1.doubanio.com/view/photo/photo/public/p2325464224.jpg)
-
-
-####2.3 故障转移机制
-　　MongDB副本集故障转移功能得益于它的选举机制。选举机制采用了Bully算法,可以很方便从分布式节点中选出主节点。
-
-获取到每个服务器节点的最后操作时间戳。每个MongDB都有oplog机制记录本机操作,方便和主服务器进行对比数据是否同步还可以用于错误恢复。
-
-	1.集群中大部分服务器down机了，保留活着的节点都为secondary状态并停止，不选举了。
-	2.集群中选举出来的主节点或者所有从节点最后一次同步时间看起来很旧，停止选举等待人来操作。
-	3.上面都没有问题就选择最后操作时间戳最新(保证数据是最新的)的服务器节点作为主节点。
-	
-> oplog保存了数据的操作记录，secondary复制oplog并把里面的操作在secondary执行一遍
-	
-#####2.3.1 选举机制
-
-所有从节点的最后操作时间都是一样就是谁先成为主节点的时间最快就选谁。
-
-选举触发条件:
-
-* 初始化一个副本集时。
-
-* 副本集和主节点断开连接，可能是网络问题。
-
-> 注意: 参与选举的节点数量必须大于副本集总节点数量的一半，如果已经小于一半了所有节点保持只读状态。日志将会出现：
-> **can't see a majority of the set, relinquishing primary**
-> 
-
-#####2.3.2 手动干预
-登录主节点使用replSetStepDown下架主节点:
-	
-	db.adminCommand({replSetStepDown : 1})
-强制下架住节点：
-
-	db.adminCommand({replSetStepDown : 1, force : true})
-在指定秒数内不能为主节点:
-	
-	rs.stepDown(120)			# 120秒内不能为主节点
-	
-在指定冻结描述内节点不能参加选举:
-	
-	rs.freeze(120)
-	
-####2.4 心跳信息
-　　MongoDB节点会向副本集中的其他节点每两秒就会发送一次ping包，如果其他节点在10秒钟之内没有返回就标示为不能访问。每个节点内部都会维护一个状态映射表，表明当前每个节点是什么角色、日志时间戳等关键信息。如果是主节点，除了维护映射表外还需要检查自己能否和集群中内大部分节点通讯，如果不能则把自己降级为secondary只读节点。
-
-
-####2.5 同步方式
-
-* 初始化同步指全量从主节点同步数据，如果主节点数据量比较大同步时间会比较长。
-	
-	触发条件:
-	
-	* secondary首次加入
-	* secondary落后的数据量超过了oplog的大小，这样也会被全量复制。
-	
-	关于oplog大小：
-	
-	```
-	oplog也是mongodb的一个集合，保存在local.oplog.rs里.
-	固定大小的集合，新数据加入超过集合的大小会覆盖.
-	oplogSize 可以通过–oplogSize设置大小.
-	Linux64位，oplog size默认为剩余磁盘空间的5%。
-	```	
-
-* 保持复制指初始化同步过后，节点之间的实时同步一般是增量同步。
-	
-	
-		并非只能从主节点同步，假设集群中3个节点，节点1是主节点在IDC1，节点2、节点3在IDC2，初始化节点2、节点3会从节点1同步数据。后面节点2、节点3会使用就近原则从当前IDC的副本集中进行复制，只要有一个节点从IDC1的节点1复制数据。
-		
-**同步注意点**：
-	
-* secondary不会从delayed和hidden成员上复制数据。
-* 只要是需要同步，两个成员的buildindexes必须要相同无论是否是true和false。buildindexes主要用来设置是否这个节点的数据用于查询，默认为true。
-* 如果同步操作30秒都没有反应，则会重新选择一个节点进行同步。
-
-> 
-> Secondary-Only:不能成为primary节点，只能作为secondary副本节点，防止一些性能不高的节点成为主节点。
-> 
-> Hidden:这类节点是不能够被客户端制定IP引用，也不能被设置为主节点，但是可以投票，一般用于备份数据。
-> 
-> Delayed：可以指定一个时间延迟从primary节点同步数据。主要用于备份数据，如果实时同步，误删除数据马上同步到从节点，恢复又恢复不了。
-
-> Non-Voting：没有选举权的secondary节点，纯粹的备份数据节点。
-
-
-####2.5 三个数据节点搭建
-
-三台主机：
-
-```
-10.0.0.50
-10.0.0.148
-10.0.0.149
+fdisk /dev/sda
+The number of cylinders for this disk is set to 6527.
+There is nothing wrong with that, but this is larger than 1024, and could in certain setups cause problems with:
+1) software that runs at boot time (e.g., old versions of LILO)
+2) booting and partitioning software from other OSs (e.g., DOS FDISK, OS/2 FDISK)
+Command (m for help):
 ```
 
 
-启动3个数据节点，--replSet 必须指定同一副本级名称
+**fdisk** 的几个基本命令：
 
-```
-mongod --port 2001 --dbpath /data/mongodb --replSet moxiu  
-mongod --port 2002 --dbpath /data/mongodb --replSet moxiu
-mongod --port 2003 --dbpath /data/mongodb --replSet moxiu
+* **n** 创建一个分区
+* **p** 显示所有的分区
+* **a** 指定一个分区为启动分区，显示的时候这个分区标有一个 \*\*\*\*\*
+* **d** 删除一个分区
+* **t** 改变一个分区的类型，**Linux swap / Solaris** 的编号是 **82**
+* **l** 显示所有的分区类型
 
-```
-> /data/mongodb 需要手动创建
-
-连接其中一个数据库:
-
-```
-~$ mongo --port 2001
-```
-
-切换数据库:
-
-```
-use admin  #使用admin数据库
-```
-
-定义副本集配置变量:
-
-```
-> config = { _id:"repset", members:[
-{_id:0,host:"10.0.0.50:2001"},
-{_id:1,host:"10.0.0.148:2002"},
-{_id:2,host:"10.0.0.149:2003"}]
-}
-```
-
-初始化副本集配置:
-
-```
-rs.initiate(config)
-{ "ok" : 1 }     #有此提示表示成功
-```
-
-首次使用需要初始化数据库空间需要几分钟,会在数据库目录下(/data/mongodb)下生成local.xx文件,文件大小为磁盘空间的5%。
-
-```
-~$ du -sh  /data/mongodb/
-54G     
-```
-查看副本集各节点状态:
-
-```
-> rs.status()
-{
-        "set" : "moxiu",
-        "date" : ISODate("2016-03-17T07:46:08.450Z"),
-        "myState" : 1,
-        "members" : [
-                {
-                        "_id" : 0,
-                        "name" : "10.0.0.50:2001",
-                        "health" : 1,
-                        "state" : 1,
-                        "stateStr" : "PRIMARY",
-                        "uptime" : 2586,
-                        "optime" : Timestamp(1458199519, 1),
-                        "optimeDate" : ISODate("2016-03-17T07:25:19Z"),
-                        "electionTime" : Timestamp(1458199523, 1),
-                        "electionDate" : ISODate("2016-03-17T07:25:23Z"),
-                        "configVersion" : 1,
-                        "self" : true
-                },
-                {
-                        "_id" : 1,
-                        "name" : "10.0.0.148:2002",
-                        "health" : 1,
-                        "state" : 2,
-                        "stateStr" : "SECONDARY",
-                        "uptime" : 653,
-                        "optime" : Timestamp(1458199519, 1),
-                        "optimeDate" : ISODate("2016-03-17T07:25:19Z"),
-                        "lastHeartbeat" : ISODate("2016-03-17T07:46:07.786Z"),
-                        "lastHeartbeatRecv" : ISODate("2016-03-17T07:46:06.489Z"),
-                        "pingMs" : 0,
-                        "configVersion" : 1
-                },
-                {
-                        "_id" : 2,
-                        "name" : "10.0.0.149:2003",
-                        "health" : 1,
-                        "state" : 2,
-                        "stateStr" : "SECONDARY",
-                        "uptime" : 1813,
-                        "optime" : Timestamp(1458199519, 1),
-                        "optimeDate" : ISODate("2016-03-17T07:25:19Z"),
-                        "lastHeartbeat" : ISODate("2016-03-17T07:46:07.730Z"),
-                        "lastHeartbeatRecv" : ISODate("2016-03-17T07:46:07.729Z"),
-                        "pingMs" : 0,
-                        "configVersion" : 1
-                }
-        ],
-        "ok" : 1
-}
+使用这些命令为硬盘创建一个 **boot** 分区，一个 **swap** 区和一个 **root** 分区：
 
 ```
 
-副本集搭建成功,通过状态信息可以查看到10.0.0.50为PRIMARY节点,10.0.0.148,10.0.0.149为SECONDARY节点
-
-#####2.5.1 测试集群
-
-登录PRIMARY节点插入数据:
-
-```
-> use moxiu
-> db.test.insert({group:"moxiu"})
-```
-
-登录SECONDARY节点:
-
-```
-> use test
-> db.test.find()   #　查看数据提示报错
-Error: error: { "$err" : "not master and slaveOk=false", "code" : 13435 }
-
-```
-
-mongodb默认是从主节点读写数据的，副本节点上不允许读，需要设置副本节点可以读。
-
-```
-> db.getMongo().setSlaveOk()
-> db.test.find()　　# 查看数据正常
-{ "_id" : ObjectId("56ea6207474a7e858e8c35f5"), "name" : "moxiu" }
-
-```
-
-#####2.5.2 模拟故障转移
-
-模拟PRIMARY节点(10.0.0.50)服务故障
-
-经过一系列的投票选择操作，10.0.0.148 当选主节点，10.0.0.149从10.0.0.148同步数据过来。
-
-登录10.0.0.148查看集群节点状态:
-
-```
-rs.status()
-{
-        "set" : "moxiu",
-        "date" : ISODate("2016-03-17T16:01:40.402Z"),
-        "myState" : 1,
-        "members" : [
-                {
-                        "_id" : 0,
-                        "name" : "10.0.0.50:2001",
-                        "health" : 0,
-                        "state" : 8,
-                        "stateStr" : "(not reachable/healthy)",
-                        "uptime" : 0,
-                        "optime" : Timestamp(0, 0),
-                        "optimeDate" : ISODate("1970-01-01T00:00:00Z"),
-                        "lastHeartbeat" : ISODate("2016-03-17T16:01:40.038Z"),
-                        "lastHeartbeatRecv" : ISODate("2016-03-17T16:00:28.853Z"),
-                        "pingMs" : 1,
-                        "lastHeartbeatMessage" : "Failed attempt to connect to 10.0.0.50:2001; couldn't connect to server 10.0.0.50:2001 (10.0.0.50), connection attempt failed",
-                        "configVersion" : -1
-                },
-                {
-                        "_id" : 1,
-                        "name" : "10.0.0.148:2002",
-                        "health" : 1,
-                        "state" : 1,
-                        "stateStr" : "PRIMARY",
-                        "uptime" : 1579,
-                        "optime" : Timestamp(1458201095, 2),
-                        "optimeDate" : ISODate("2016-03-17T07:51:35Z"),
-                        "electionTime" : Timestamp(1458230431, 1),
-                        "electionDate" : ISODate("2016-03-17T16:00:31Z"),
-                        "configVersion" : 1,
-                        "self" : true
-                },
-                {
-                        "_id" : 2,
-                        "name" : "10.0.0.149:2003",
-                        "health" : 1,
-                        "state" : 2,
-                        "stateStr" : "SECONDARY",
-                        "uptime" : 1578,
-                        "optime" : Timestamp(1458201095, 2),
-                        "optimeDate" : ISODate("2016-03-17T07:51:35Z"),
-                        "lastHeartbeat" : ISODate("2016-03-17T16:01:39.926Z"),
-                        "lastHeartbeatRecv" : ISODate("2016-03-17T16:01:39.773Z"),
-                        "pingMs" : 1,
-                        "syncingTo" : "10.0.0.148:2002",
-                        "configVersion" : 1
-                }
-        ],
-        "ok" : 1
-}
-
-```
-
-####2.6 两个数据节点一个仲裁节点搭建
-
-
-
-
-###3. 数据分片(Shrading)
-
-　　当数据量比较大的时候,我们需要把数据分片运行在不同的机器中,以降低CPU、内存和IO的压力，Sharding就是这样的技术。数据库主要由两种方式做Sharding：纵向,横向,纵向的方式就是添加更多的CPU，内存，磁盘空间等.
-
-* 横向方式，如图所示：
-
-	![](https://img3.doubanio.com/view/photo/photo/public/p2325464220.jpg)
-
-* MongoDB的Sharding架构,如图所示:
-
-	![](http://upload-images.jianshu.io/upload_images/701806-8106208ac44c1a0c.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
-		
-		
-####3.1 Sharding架构中的角色
-
-
-* mongdos: 
-
-```			
-数据库集群请求的入口，所有的请求都通过mongos调，mongos自己就是一个请求分发中心，可以看做一个路由和协调进程，它负责把对应的数据请求请求转发到对应的shard服务器上。mongos第一次启动或者关掉重启就会从配置服务器同步加载配置信息,将数据缓存至内存中，当收到客户端的请求时，mongos通过查找映射表为请求寻找合适的片服务器，并将聚合后的结果传送给客户端。
-```
-
-* config server:
-
-```
-存储所有数据库元信息（路由、分片）的配置,也包括每个shard服务器上的块列表以及每个数据块所对应的片键取值范围，每个配置服务器都有一份包括所有块信息的完全副本，系统使用一个两阶段锁提交协议来保证config server中配置的快速一致性和高可靠性。在生产环境通常有多个config server配置服务器,因为它存储了分片路由的元数据,这个可不能丢失！就算挂掉其中一台,只要还有存货,mongodb集群就不会挂掉。
-```
-
-* shard:
-
-```
-存储数据，保证数据的高可用性和一致性。可以是一个单独的mongod实例，也可以是一个副本集。在生产环境下Shard是一个Replica Set，以防止该数据片的单点故障。
-```
-
-####3.2 Sharding工作工程
-　　为了维护数据的均衡分布，MongoDB使用了两个后台进程：一个是分割器(Splitting),一个是平衡器(Balancer)。
-　　
-
-* 分割器（Splitting)
-
-```
-分割器的作用是防止数据块变大， 当一个数据块中的数据“长大”到指定大小时，分割器会将其一分为二。插入和更新操作都有可能触发分割。 分割的对象不是具体的数据，而是元数据，也就是说分割的过程只是修改元数据，可以认为是一种逻辑上的块划分，不会影响到分片上数据的分布，其过程是非常高效的。
-```
-
-![](http://img.blog.csdn.net/20131127135842218?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvQ3JhenlfX1Byb2dyYW1tZXI=/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/Center) 
-
-
-> 数据块默认大小是60MB，也可以增大和减小.
-> 
-> 减小当前数据块大小的时候，系统需要花费时间来将原来大的数据块进行分割.
-> 
-> 如果增大当前数据块的话，原来小的数据块会继续“长大”直到超出新的设定值。
-
-```
-块设置的太小:
-  少量的数据会产生大量的块，很容易使集群进入不平衡的状态，会引起频繁的块移动，影响集群的性能，除此之数据块的个数的增加，也会导致元数据的文件大小的增加，影响查询效率。
--------------------------------------------------------
-快设置的太大:
-  会减少数据块移动的频率，有利于数据的查询，但是一旦需要移动数据块的时候会花费很长的时间，影响集群的整体性能。
-
+/dev/sda1  *       2048       6143       4096    2M 83 Linux
+/dev/sda2          6144     415743     409600  200M 83 Linux
+/dev/sda3        415744    1439743    1024000  500M 82 Linux swap / Solaris
+/dev/sda4       1441792 3905945599 3904503808  1.8T 83 Linux
 ```
 
 
+使用 **w** 命令保存结果退出。
 
-* 平衡器（Balancer）
+
+## 第四步：格式化分区并挂载到 Livecd 环境
+
+由于 **Grub** 不支持 **ext4** 的 **boot** 分区，所以 **boot** 分区格式化为 **ext2** 类型， **root** 分区可以格式化 **ext3** 或者 **reiserfs** 类型。
 
 ```
-平衡器的作用是管理数据数据块的移动,当一个集合的数据块在集群中分布达到移动阈值(Migration Thresholds)的时候,平衡器就将数目最多的分片上的数据块移动到数目比较少的分片上。比如说users集合在分片1上有100个数据块,分片2上有50个数据块,平衡器就会将分片1上的数据块移动到分配2上,直至uers集合在两个分片上的数据块个数相同。
+mke2fs /dev/sda2 #格式化ext2的boot分区
+mkfs.reiserfs /dev/sda4 #格式化reiserfs的root分区
+mkswap /dev/sda3 && swapon /dev/sda3 #初始化和激活交换分区
+# 挂载分区
+mount /dev/sda4 /mnt/gentoo
+mkdir /mnt/gentoo/boot
+mount /dev/sda2 /mnt/gentoo/boot
 ```
 
-![](http://img.blog.csdn.net/20131127135903765?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvQ3JhenlfX1Byb2dyYW1tZXI=/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/Center)
+## 第五步：安装最新版本的 Stage 和 Portage
+
+使用 **links** 命令下载最新版本的 **x86\_64** **Stage3** 和 **portage**，然后进行解压到当前目录。
+
+```
+cd /mnt/Gentoo
+links http://mirrors.sohu.com
+tar xvjpf stage3-\*.tar.bz2
+tar xvjf /mnt/gentoo/portage-latest.tar.bz2 -C /mnt/gentoo/usr
+```
+
+## 第六步：配置编译选项
+
+环境是没有 **VIM** 的，只能使用 **nano** 编辑配置文件。
+
+```
+nano -w etc/portage/make.conf
+```
+
+在 **make.conf** 中添加 **MAKEOPTS** 参数，使用 **MAKEOPTS** 可以定义在安装软件的时候同时编译的数量，一般是 **CPU** 的数目加 **1**。
+
+```
+MAKEOPTS="-j3"
+```
+
+添加 **unicode** 的全局编译参数，保证编译的软件支持 **unicode** 编码。 
+
+```
+USE="bindist unicode bash-completion vim-syntax jpeg png mmx sse sse2"
+```
+
+添加 **GENTOO\_MIRRORS** 和 **SYNC** 参数，指定下载的镜像地址
+
+```
+GENTOO\_MIRRORS="http://mirrors.sohu.com/gentoo/"
+SYNC="rsync://mirrors.ustc.edu.cn/gentoo-portage/"  
+```
+
+## 第七步：切换系统
 
 
-数据移动的过程:
+```
+cd /
+mount -t proc proc /mnt/gentoo/proc
+mount -o bind /dev /mnt/gentoo/dev
+cp -L /etc/resolv.conf /mnt/gentoo/etc/
+chroot /mnt/gentoo /bin/bash
+env-update && source /etc/profile
+export PS1="(chroot) $PS1" #盘符从livecd变为(chroot)。
+```
 
-      1.平衡器向源分片发送moveChunk的命令
-      2.源分片收到命令后，会启动自己内部的一个moveChunk命令，如果在数据移动过程中有客户端发来读写请求的话，都会发送到源分片。（因为配置服务器上的元数据还没有改变）
-      3.目标片开始向源分片请求将要移动的数据块的文档，准备拷贝文档数据。
-      4.当目标分片接收到据块的最后一个文档后，目标分片会启动一个同步进程来检查,是否已经拷贝完全部的文档。
-      5.当同步完成后，目标分片会连接配置服务器，更新元数据列表中数据块的地址。
-      6.当目标分片完成元数据更新后，源分片就会删除原来的数据块.如果有新的数据块需要移动的话，可以继续进行移动。
-      7.配置服务器会通知monogs进程更新自己的映射表。
-      
-> 默认数据块的大小是64MB
+## 第八步：设定locale、时区和主机名
+
+时区的配置文件都保存在 **/usr/share/zoneinfo** 中。
+
+```
+cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
+```
+
+**Important**
+
+为了能够使用中文，在 **locale** 中添加中文 **UTF-8** 的支持，修改 **/etc/locale.gen** 文件。
+
+```
+nano -w /etc/locale.gen
+```
+
+添加：
+
+```
+en\_US.UTF-8 UTF-8
+zh\_CN.UTF-8 UTF-8
+zh\_CN.GBK GBK
+```
 
 
-####3.3 Sharding集群搭建
-		
+执行 **locale-gen** 命令让修改的 **locale** 生效。
+
+```
+locale-gen
+```
+
+设定主机的名称。
+
+```
+nano -w /etc/conf.d/hostname
+```
+
+修改文件中的 **hostname** 为 **moxiu** 。
+
+## 第九步：配置编译内核
+
+```
+emerge -avt gentoo-sources 
+zcat /proc/config.gz > /root/config/kernel-3.8.13.config
+genkernel --color --loglevel=5 --menuconfig --save-config --makeopts=-j9 --kernel-config=/root/config/kernel-3.8.13.config all
+```
+
+编译后会在 /boot 目录下生成内核文件。
+
+## 第十步：编辑 /etc/fstab
+
+在默认的 **fstab** 文件中，**BOOT**、**ROOT** 和 **SWAP** 需要用实际的分区名替换掉。
+
+```
+nano -w /etc/fstab
+/dev/sda2 /boot ext2 noauto,noatime 1 2
+/dev/sda4 / reiserfs noatime 0 1
+/dev/sda3 none swap sw 0 0
+```
 
 
+系统启动时会读取 **fstab** 中的配置并自动对硬盘进行挂载，因此如果有其他硬盘需要自动挂载，也需在 **fstab** 中进行配置。
+**boot** 分区的启动参数中 **noauto** 的意思是说启动分区不自动 **mount** 到系统中。
+
+## 第十一步：系统基本配置
+
+配置系统的网络地址、启动 **SSH** 服务、设置 **root** 用户的密码、安装一些系统的基本服务和在系统启动时启动一些服务。
+**eth0** 根据不同机器需要改成相应名字。
 
 
+```
+emerge --ask --noreplace net-misc/netifrc # 安装DHCP服务
+系统默认使用DHCP。如果使用DHCP的话，你需要安装一个DHCP客户端
+echo 'config\_eth0="10.0.0.50/23" ' >> /etc/conf.d/net
+echo 'routes\_eth0="default via 10.0.0.1" ' >> /etc/conf.d/net
+echo 'dns\_servers\_eth0="10.0.12.1 8.8.8.8" ' >> /etc/conf.d/net
 
-	
+passwd
+
+emerge -avt syslog-ng vixie-cron pciutils gentoolkit
+rc-update add sshd default
+rc-update add syslog-ng default
+rc-update add vixie-cron default
+```
+
+## 第十二步：配置引导程序
+
+**Gentoo** 推荐使用 **Grub** 来引导系统， 这里介绍的配置文件写法不涉及多个系统共存，安装 **grub** 后配置 **grub.conf** 文件。
+
+```
+emerge -avt grub
+nano -w /boot/grub/grub.conf
+```
+
+```
+default 0
+timeout 30
+splashimage=(hd0,0)/boot/grub/splash.xpm.gz
+title Gentoo Linux 4.1.15
+root (hd0,0)
+kernel /boot/kernel-genkernel-x86\_64-3.8.13-gentoo root=/dev/ram0 init=/linuxrc ramdisk=8192 real\_root=/dev/sda3 rootfstype=ext4
+initrd /boot/initramfs-genkernel-x86\_64-3.8.13-gentoo
+```
+
+**Important**
+
+如果是 **reiserfs** 的分区，需要在 **kernel** 一行加入 **rootfstype=reiserfs** 的参数。
+
+使用 **grub-install** 命令安装。
+
+```
+grep -v rootfs /proc/mounts > /etc/mtab
+grub-install --no-floppy /dev/sda
+```
+
+## 第十三步：重启进入新系统
+
+```
+exit
+umount /mnt/gentoo/dev /mnt/gentoo/proc /mnt/gentoo/boot /mnt/gentoo
+reboot
+```
+
+经过这样的安装有了一个最基本的系统。
+
+## 第十四步：更新系统
+
+
+```
+emerge --sync
+emerge -avt gentoolkit
+emerge --update --deep --newuse -avt @world
+revdep-rebuild
+etc-update
+
+```
+完成后就把当前系统更新到最新的版本，可以开始对系统进行更详细的定制。
+
+## 第十五步：定制hostname
+
+修改 **/etc/conf.d/hostname** :
+
+```
+hostname="gentoo"
+```
+
+生成的 **id\_rsa** 私钥拷贝到需要登录的机器，修改文件权限为 **400**。修改 **/etc/ssh/sshd\_config** 配置文件：
+
+```
+AddressFamily any
+PasswordAuthentication no
+ChallengeResponseAuthentication no
+```
+
+使用 **ssh** 命令登录到机器的命令时使用 **-i** 和 **-p** 两个参数：
+
+```
+ssh -i .ssh/id\_rsa.dashboard -p 18402 root@222.92.255.228
+```
+
+## 第十六步：配置系统默认参数
+
+### /etc/security/limits.conf
+
+
+```
+root soft noproc 65535
+root hard noproc 65535
+root soft nofile 65535
+root hard nofile 65535
+```
+
+**root** 代表用户，如果设置任意用户，可以使用 \*\*\*\*\*，**noproc** 为进程数量，**nofile** 为文件数量，**root soft noproc 65535** 即 **root** 用户能够打开的最大进程数的软限制是 **65535**。注意软限制不能超过硬限制。
+
+
+##　遇到过的问题　
+**Q**: 安装新版本内核emerge sys-kernel/aufs-sources等源码时候,会提示profile need updateing等错误
+**A**: 首先查看测试eselect profile list 的版本是否正确，测试后不是profile版本问题，切换其他的也会出现相关问题。
+后又使用etc-update命令进行更行，按照提示 选择合并所有的文件-3 to auto merge all remaining files可以解决此问题。
+
+**Q**: 启动sshd服务器之后使用ssh命令还是提示无法连接
+**A**: 排查是因为ssh5.0版本之后模式不允许root用户直接登录，需要手动开启此选项。
+
+**Q**: 中间出过几次No route to host. 无法下载portage和stage3 
+**A**: 发现有一次切换根之前没有复制/etc/resolv.conf 配置文件至/mnt/gentoo/etc目录下，导致没有办法正常解析。还有就是镜像源站点的问题，换其他的镜像站就没有错误。
+
+**Q**: This setting is Deprecated and no longer used.  Please ensure your 'sync-type' and 's
+livecd gentoo # etc-update                                                               │ync-uri' are set correctly in /etc/portage/repos.conf/gentoo.conf
+
+**A**:查看是没有配置gentoo 包的源 类似于centos系统内的yum源，如果没有源码包是无法执行env-update、emerge等命令操作
+/etc/portage/repos.conf/gentoo.conf
+**配置如下**：
+[gentoo]
+location = /usr/portage
+sync-type = rsync
+sync-uri = rsync://mirrors.163.com/gentoo-portage
+auto-sync = yes
+
