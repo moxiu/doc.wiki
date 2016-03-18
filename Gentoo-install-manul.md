@@ -129,11 +129,25 @@ MAKEOPTS="-j3"
 USE="bindist unicode bash-completion vim-syntax jpeg png mmx sse sse2"
 ```
 
-添加 **GENTOO\_MIRRORS** 和 **SYNC** 参数，指定下载的镜像地址
+添加 **GENTOO\_MIRRORS** 参数，指定下载的镜像地址
 
 ```
-GENTOO\_MIRRORS="http://mirrors.sohu.com/gentoo/"
-SYNC="rsync://mirrors.ustc.edu.cn/gentoo-portage/"  
+GENTOO\_MIRRORS="http://mirrors.sohu.com/gentoo/" 
+```
+
+添加portage源
+
+
+cat /etc/portage/repos.conf/gentoo.conf
+
+```
+[gentoo]
+location = /usr/portage
+sync-type = rsync
+sync-uri = rsync://mirrors.163.com/gentoo-portage
+auto-sync = yes
+[DEFAULT]
+main-repo = gentoo
 ```
 
 ## 第七步：切换系统
@@ -319,7 +333,15 @@ livecd gentoo # etc-update                                                      
 [gentoo]
 location = /usr/portage
 sync-type = rsync
-sync-uri = rsync://mirror.163.com/gentoo-portage
+sync-uri = rsync://mirrors.163.com/gentoo-portage
 auto-sync = yes
+[DEFAULT]
+main-repo = gentoo
 
+或是下面的git源
+[gentoo]
+location = /usr/portage
+sync-type = git
+sync-uri = git://github.com/gentoo/gentoo-portage-rsync-mirror
+auto-sync = true
 
