@@ -141,13 +141,14 @@ GENTOO\_MIRRORS="http://mirrors.sohu.com/gentoo/"
 cat /etc/portage/repos.conf/gentoo.conf
 
 ```
+[DEFAULT]
+main-repo = gentoo
+
 [gentoo]
 location = /usr/portage
 sync-type = rsync
 sync-uri = rsync://mirrors.163.com/gentoo-portage
 auto-sync = yes
-[DEFAULT]
-main-repo = gentoo
 ```
 
 ## 第七步：切换系统
