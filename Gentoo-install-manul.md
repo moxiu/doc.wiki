@@ -233,37 +233,8 @@ rc-update add syslog-ng default
 rc-update add vixie-cron default
 ```
 
-## 第十二步：配置引导程序
 
-**Gentoo** 推荐使用 **Grub** 来引导系统， 这里介绍的配置文件写法不涉及多个系统共存，安装 **grub** 后配置 **grub.conf** 文件。
-
-```
-emerge -avt grub
-nano -w /boot/grub/grub.conf
-```
-
-```
-default 0
-timeout 30
-splashimage=(hd0,0)/boot/grub/splash.xpm.gz
-title Gentoo Linux 4.1.15
-root (hd0,0)
-kernel /boot/kernel-genkernel-x86\_64-3.8.13-gentoo root=/dev/ram0 init=/linuxrc ramdisk=8192 real\_root=/dev/sda3 rootfstype=ext4
-initrd /boot/initramfs-genkernel-x86\_64-3.8.13-gentoo
-```
-
-**Important**
-
-如果是 **reiserfs** 的分区，需要在 **kernel** 一行加入 **rootfstype=reiserfs** 的参数。
-
-使用 **grub-install** 命令安装。
-
-```
-grep -v rootfs /proc/mounts > /etc/mtab
-grub-install --no-floppy /dev/sda
-```
-
-## 第十三步：重启进入新系统
+## 第十二步：重启进入新系统
 
 ```
 exit
@@ -273,7 +244,7 @@ reboot
 
 经过这样的安装有了一个最基本的系统。
 
-## 第十四步：更新系统
+## 第十三步：更新系统
 
 
 ```
@@ -286,7 +257,7 @@ etc-update
 ```
 完成后就把当前系统更新到最新的版本，可以开始对系统进行更详细的定制。
 
-## 第十五步：定制hostname
+## 第十四步：定制hostname
 
 修改 **/etc/conf.d/hostname** :
 
@@ -308,7 +279,7 @@ ChallengeResponseAuthentication no
 ssh -i .ssh/id\_rsa.dashboard -p 18402 root@222.92.255.228
 ```
 
-## 第十六步：配置系统默认参数
+## 第十五步：配置系统默认参数
 
 ### /etc/security/limits.conf
 
@@ -325,28 +296,25 @@ root hard nofile 65535
 
 ##　遇到过的问题　
 **Q**: 安装新版本内核emerge sys-kernel/aufs-sources等源码时候,会提示profile need updateing等错误
-
 **A**: 首先查看测试eselect profile list 的版本是否正确，测试后不是profile版本问题，切换其他的也会出现相关问题。
 后又使用etc-update命令进行更行，按照提示 选择合并所有的文件-3 to auto merge all remaining files可以解决此问题。
 
 **Q**: 启动sshd服务器之后使用ssh命令还是提示无法连接
-
 **A**: 排查是因为ssh5.0版本之后模式不允许root用户直接登录，需要手动开启此选项。
 
 **Q**: 中间出过几次No route to host. 无法下载portage和stage3 
-
 **A**: 发现有一次切换根之前没有复制/etc/resolv.conf 配置文件至/mnt/gentoo/etc目录下，导致没有办法正常解析。还有就是镜像源站点的问题，换其他的镜像站就没有错误。
 
 **Q**: This setting is Deprecated and no longer used.  Please ensure your 'sync-type' and 's
-livecd gentoo # etc-update 'sync-uri' are set correctly in /etc/portage/repos.conf/gentoo.conf
+livecd gentoo # etc-update                                                               │ync-uri' are set correctly in /etc/portage/repos.conf/gentoo.conf
 
 **A**:查看是没有配置gentoo 包的源 类似于centos系统内的yum源，如果没有源码包是无法执行env-update、emerge等命令操作
 /etc/portage/repos.conf/gentoo.conf
 **配置如下**：
-```
 [gentoo]
 location = /usr/portage
 sync-type = rsync
-sync-uri = rsync://mirrors.163.com/gentoo-portage
+sync-uri = rsync://mirror.163.com/gentoo-portage
 auto-sync = yes
-```
+
+
