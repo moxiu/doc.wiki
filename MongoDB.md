@@ -70,7 +70,7 @@ RDBMS术语使用和MongoDB术语的关系:
 	~$ ping www.baidu.com
 	
 ####1.2 配置Portage源
-	~$ echo "GENTOO_MIRRORS="http://mirrors.ustc.edu.cn/gentoo/""
+	~$ echo "GENTOO_MIRRORS="http://mirrors.ustc.edu.cn/gentoo/"" >> /etc/portage/make.conf
 	~$ mdir /etc/portage/repos.conf
 	~$ vim /etc/portage/repos.conf/gentoo.conf
 		[DEFAULT]
@@ -302,7 +302,7 @@ MongoDB支持许多数据类型的列表：
 
 	> use Moxiu
 	switched to db Moxiu
-	> db.createCollection("mxcol")
+	> db.createCollection("xiangming")
 	{ "ok" : 1 }
 	
 查看创建的集合:
@@ -310,7 +310,7 @@ MongoDB支持许多数据类型的列表：
 	> show collections
 	Moxiu
 	boy
-	mxcol
+	xiangming
 	system.indexes
 	
 
@@ -323,7 +323,7 @@ insert() 命令的基本语法如下：
 	
 文档插入示例:
 
-	> db.mycol.insert({title:"MongiDBOverview",by:"Moxiu",website:"www.moxiu.com"})
+	> db.mycol.insert({title:"MongiDBOverview",by:"xiangming",website:"www.moxiu.com"})
 	WriteResult({ "nInserted" : 1 })
 	
 > 如果集合在数据库中不存在，那么MongoDB 将创建此集合，然后把它插入文档。
@@ -340,7 +340,7 @@ _id 是12个字节的十六进制数，唯一一个集合中的每个文档。 1
 	
 		> db.mycol.stats()
 		{
-        "ns" : "Moxiu.mxcol",
+        "ns" : "Moxiu.xiangming",
         "count" : 0,
         "size" : 0,
         "numExtents" : 1,
@@ -393,27 +393,12 @@ _id 是12个字节的十六进制数，唯一一个集合中的每个文档。 1
 基本的find()方法语法如下
 
 	db.COLLECTION_NAME.find()
-find() 方法将在非结构化的方式显示所有的文件。
+find() 方法将在非结构化的方式显示所有的文件。	
 
-
-* 示例1:显示第一个匹配条件
-
-		> db.mxcol.findOne()
-		{
-        "_id" : ObjectId("56e96ed4a70cf45374075b40"),
-        "title" : "MongoDB Overview",
-        "by" : "Moxiu",
-        "website" : "www.moxiu.com"
-		}
-
-		> db.mxcol.find()
-		{ "_id" : ObjectId("56e96ed4a70cf45374075b40"), "title" : "MongiDB Overview", "by" : "Moxiu", "website" : "www.moxiu.com" }
-	
-
-* 示例2:显示所有的匹配条件
+* 示例:显示所有的匹配条件
 		
-		> db.mxcol.find()
-		{ "_id" : ObjectId("56e96ed4a70cf45374075b40"), "title" : "MongiDB Overview", "by" : "Moxiu", "website" : "www.moxiu.com" }
+		> db.xiangming.find()
+		{ "_id" : ObjectId("56e96ed4a70cf45374075b40"), "title" : "MongiDB Overview", "by" : "xiangming", "website" : "www.moxiu.com" }
 		
 **更新集合**:
 
@@ -439,7 +424,7 @@ remove() 方法用于从集合中删除文档。remove() 方法接受两个参�
 
 删除文档示例：
 	
-	> db.mycol.remove({'title':'Moxiu MongoDB Cluster'})
+	> db.xiangming.remove({'title':'Moxiu MongoDB Cluster'})
 	
 	
 	
@@ -461,8 +446,8 @@ MongoDB集群的三种工作方式:
 
 主从架构一般用于备份或者做读写分离。由两种角色构成：
 
-* 主(Master):可读可写，当数据有修改的时候，会将oplog同步到所有连接的salve上去。
-* 从(Slave):只读不可写，自动从Master同步数据。
+* 主(Master): 可读可写，当数据有修改的时候，会将oplog同步到所有连接的salve上去。
+* 从(Slave): 只读不可写，自动从Master同步数据。
 
 
 > mongoDB官方已经不建议使用主从模式了，替代方案是采用副本集的模式。
