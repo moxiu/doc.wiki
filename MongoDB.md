@@ -1019,6 +1019,8 @@ shard2 22002
 shard3 22003
 ```
 
+> 注意:集群时间一定要同步！！！
+
 每一台服务器分别启动配置服务器:
 
 ```
@@ -1027,11 +1029,185 @@ shard3 22003
 	......
 child process started successfully, parent exiting
 ```
+>  --configsvr:声明此的mongod实例用作一个配置数据库 分片集群.
 
 每一台服务器分别启动mongos服务器:
 
+```
+> mongos --configdb 10.0.0.50:21000,10.0.0.148:21000,10.0.0.149:21000 --port 20000 --logpath /data/testdb/mongos/log/mongos.log --fork
+	......
+	......
+child process started successfully, parent exiting
+```
+
+> --configdb:指定分片群集配置数据库
 
 
+#####3.3.1 配置各分片的副本集
+
+每一台服务器分别设置shard1,2,3:
+
+```
+~$ mongod --shardsvr --replSet shard1 --port 22001 --dbpath /data/testdb/shard1/data --logpath /data/testdb/shard1/log/shard1.log --fork --nojournal --oplogSize 10
+```
+
+```
+~$ mongod --shardsvr --replSet shard2 --port 22002 --dbpath /data/testdb/shard2/data --logpath /data/testdb/shard2/log/shard2.log --fork --nojournal --oplogSize 10
+```
+
+```
+~$ mongod --shardsvr --replSet shard3 --port 22003 --dbpath /data/testdb/shard3/data --logpath /data/testdb/shard3/log/shard3.log --fork --nojournal --oplogSize 10
+```
+
+#####3.3.2 分别对每个分片配置副本集
+
+登录任意一台主机，连接mongodb客户端
 
 
-	
+连接第一个分片副本集: 
+
+```
+~$ mongo --port 22001
+```
+
+使用admin数据库
+
+```
+> use admin
+```
+
+定义副本集配置
+
+```
+> config = { _id:"shard1", members:[
+{_id:0,host:"10.0.0.50:22001"},
+{_id:1,host:"10.0.0.148:22001"},
+{_id:2,host:"10.0.0.149:22001",arbiterOnly:true}]
+}
+
+```
+
+初始化副本集配置
+
+```
+> rs.initiate(config);
+```
+
+连接第二个分片副本集: 
+
+```
+~$ mongo --port 22002
+```
+
+使用admin数据库
+
+```
+> use admin
+```
+
+定义副本集配置
+
+```
+> config = { _id:"shard2", members:[
+{_id:0,host:"10.0.0.50:22002"},
+{_id:1,host:"10.0.0.148:22002"},
+{_id:2,host:"10.0.0.149:22002",arbiterOnly:true}]
+}
+
+```
+
+初始化副本集配置
+
+```
+> rs.initiate(config);
+```
+
+连接第三个分片副本集: 
+
+```
+~$ mongo --port 22003
+```
+
+使用admin数据库
+
+```
+> use admin
+```
+
+定义副本集配置
+
+```
+> config = { _id:"shard3", members:[
+{_id:0,host:"10.0.0.50:22003"},
+{_id:1,host:"10.0.0.148:22003"},
+{_id:2,host:"10.0.0.149:22003",arbiterOnly:true}]
+}
+
+```
+
+初始化副本集配置
+
+```
+> rs.initiate(config);
+```
+
+##### 3.3.3 配置分片让其生效
+
+登录mongos
+
+```
+~$ mongo --port 20000
+```
+
+使用admin数据库
+
+```
+> use admin
+```
+
+串联路由服务器和分配副本集
+
+```
+> db.runCommand( { addshard : "shard1/10.0.0.50:22001,10.0.0.148:22001,10.0.0.149:22001"});
+> db.runCommand( { addshard : "shard2/10.0.0.50:22002,10.0.0.148:22002,10.0.0.149:22002"});
+> db.runCommand( { addshard : "shard3/10.0.0.50:22003,10.0.0.148:22003,10.0.0.149:22003"});
+```
+
+查看分片服务器配置
+
+```
+> db.runCommand( { listshards : 1 } );
+  {
+         "shards" : [
+                {
+                        "_id" : "shard1",
+                        "host" : "shard1/10.0.0.50:22001,10.0.0.148:22001,10.0.0.149:22001"
+                },
+                {
+                        "_id" : "shard2",
+                        "host" : "shard2/10.0.0.50:22001,10.0.0.148:22001,10.0.0.149:22001"
+                },
+                {
+                        "_id" : "shard3",
+                        "host" : "shard3/10.0.0.50:22001,10.0.0.148:22001,10.0.0.149:22001"
+                }
+        ],
+        "ok" : 1
+}
+```
+
+指定数据库、指定集合让分片生效
+
+指定testdb分片让其生效
+
+```
+> db.runCommand( { enablesharding :"testdb"});
+```
+
+指定数据库分片的集合的片键
+
+```
+> db.runCommand( { shardcollection : "testdb.table1",key : {id: 1} } )
+```
+
+设置testdb的table1表需要分片,根据id自动分片到shard1,shard2,shard3上面去。到这里我们的sharding分片就全部配置完成了！
