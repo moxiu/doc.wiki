@@ -4,8 +4,9 @@
 
 **Gentoo** 的 **Minimal Install CD** 每周都会自动构建一个版本，服务器一般使用最新的 **x86\_64** 版本。 国内的镜像下载地址是：
 
-* http://mirrors.sohu.com
-* http://mirrors.163.com
+* http://mirrors.sohu.com/gentoo
+* http://mirrors.163.com/gentoo
+* http://mirrors.ustc.edu.cn/gentoo
 
 ## 第二步：启动机器，设置网络环境和开启 SSH 服务
 
@@ -191,8 +192,8 @@ nano -w /etc/conf.d/hostname
 
 ```
 emerge -avt gentoo-sources 
-zcat /proc/config.gz > /root/config/kernel-3.8.13.config
-genkernel --color --loglevel=5 --menuconfig --save-config --makeopts=-j9 --kernel-config=/root/config/kernel-3.8.13.config all
+zcat /proc/config.gz > /root/kernel-`uanme -r`.config
+genkernel --color --loglevel=5 --menuconfig --save-config --makeopts=-j9 --kernel-config=/root/kernel-`uname -r`.config all
 ```
 
 编译后会在 /boot 目录下生成内核文件。
@@ -296,13 +297,17 @@ root hard nofile 65535
 
 ##　遇到过的问题　
 **Q**: 安装新版本内核emerge sys-kernel/aufs-sources等源码时候,会提示profile need updateing等错误
+
 **A**: 首先查看测试eselect profile list 的版本是否正确，测试后不是profile版本问题，切换其他的也会出现相关问题。
 后又使用etc-update命令进行更行，按照提示 选择合并所有的文件-3 to auto merge all remaining files可以解决此问题。
 
-**Q**: 启动sshd服务器之后使用ssh命令还是提示无法连接
+**Q**: 启动sshd服务器之后使用ssh命令还是提示
+无法连接
+
 **A**: 排查是因为ssh5.0版本之后模式不允许root用户直接登录，需要手动开启此选项。
 
 **Q**: 中间出过几次No route to host. 无法下载portage和stage3 
+
 **A**: 发现有一次切换根之前没有复制/etc/resolv.conf 配置文件至/mnt/gentoo/etc目录下，导致没有办法正常解析。还有就是镜像源站点的问题，换其他的镜像站就没有错误。
 
 **Q**: This setting is Deprecated and no longer used.  Please ensure your 'sync-type' and 's
