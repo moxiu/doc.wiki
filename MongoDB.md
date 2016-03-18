@@ -992,6 +992,7 @@ mongodb默认是从主节点读写数据的，副本节点上不允许读，需�
 物理部署图:
 
 ![](http://www.chinacloud.cn/upload/2014-04/1404251357390610.png)
+
 各组件：mongos3个,config server3个,数据分3片shard server3个,每个shard有一个副本一个仲裁也就是3*2=6个,总共需要部署15个实例
 
 三台主机:
