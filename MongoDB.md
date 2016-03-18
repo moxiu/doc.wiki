@@ -323,7 +323,7 @@ insert() 命令的基本语法如下：
 	
 文档插入示例:
 
-	> db.mycol.insert({title:"MongiDBOverview",by:"xiangming",website:"www.moxiu.com"})
+	> db.xiangming.insert({title:"MongiDBOverview",by:"xiangming",website:"www.moxiu.com"})
 	WriteResult({ "nInserted" : 1 })
 	
 > 如果集合在数据库中不存在，那么MongoDB 将创建此集合，然后把它插入文档。
