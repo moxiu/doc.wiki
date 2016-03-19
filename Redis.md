@@ -585,3 +585,32 @@ min-slave2-max-lag 10
 第一个参数表示只有当3个或3个以上的从数据库连接到主库时，主数据库才是可写的，否则返回错误。
 
 第二个参数表示允许从数据库失去连接的最长时间，该选项默认是关闭的，在分布式系统中，打开并合理配置该选项可以降低主从架构因为网络分区导致的数据不一致问题。
+
+
+###八、架构总结
+
+
+ ![](https://img1.doubanio.com/view/photo/photo/public/p2325973399.jpg)
+
+####架构细节
+
+1. 所有的redis节点彼此互联(PING-PONG机制),内部使用二进制协议优化传输速度和带宽.
+
+2. 节点的fail是通过集群中超过半数的节点检测失效时才生效.
+
+3. 客户端与redis节点直连,不需要中间proxy层.客户端不需要连接集群所有节点,连接集群中任何一个可用节点即可
+
+5. redis-cluster把所有的物理节点映射到[0-16383]slot上,cluster 负责维护node<->slot<->value
+
+
+####redis-cluster选举:容错
+![](https://img1.doubanio.com/view/photo/photo/public/p2325973397.jpg)
+ 
+1. 领着选举过程是集群中所有master参与,如果半数以上master节点与master节点通信超过(cluster-node-timeout),认为当前master节点挂掉.
+
+2. 什么时候整个集群不可用(cluster_state:fail),当集群不可用时,所有对集群的操作做都不可用，收到((error) CLUSTERDOWN The cluster is down)错误
+
+    * 如果集群任意master挂掉,且当前master没有slave.集群进入fail状态,也可以理解成进群的slot映射[0-16383]不完成时进入fail状态.
+    
+	* 如果进群超过半数以上master挂掉，无论是否有slave集群进入fail状态.
+
