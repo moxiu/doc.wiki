@@ -522,7 +522,7 @@ MongoDB集群的三种工作方式:
 登录主节点使用replSetStepDown下架主节点:
 	
 	> db.adminCommand({replSetStepDown : 1})
-强制下架住节点：
+强制下架主节点：
 
 	> db.adminCommand({replSetStepDown : 1, force : true})
 在指定秒数内不能为主节点:
@@ -612,7 +612,7 @@ MongoDB集群的三种工作方式:
 定义副本集配置变量:
 
 ```
-> config = { _id:"repset", members:[
+> config = { _id:"moxiu", members:[
 {_id:0,host:"10.0.0.50:2001"},
 {_id:1,host:"10.0.0.148:2002"},
 {_id:2,host:"10.0.0.149:2003"}]
@@ -792,9 +792,9 @@ mongodb默认是从主节点读写数据的，副本节点上不允许读，需�
 启动两个数据节点和一个仲裁节点：
 
 ```
-~$ mongod --port 3001 --dbpath /data/mongodb1 --replSet mx
-~$ mongod --port 3002 --dbpath /data/mongodb2 --replSet mx
-~$ mongod --port 3003 --dbpath /data/arb --replSet mx
+~$ mongod --port 3001 --dbpath /data/mongodb1 --replSet xiangming
+~$ mongod --port 3002 --dbpath /data/mongodb2 --replSet xiangming
+~$ mongod --port 3003 --dbpath /data/arb --replSet xiangming
 ```
 
 连接其中一个数据库:
@@ -812,7 +812,7 @@ mongodb默认是从主节点读写数据的，副本节点上不允许读，需�
 定义副本集配置变量:
 
 ```
-> config = {_id: 'mo', members: [
+> config = {_id: 'xiangming', members: [
 {_id:0, host:'10.0.0.50:3001'},
 {_id:1, host:'10.0.0.148:3002'},
 {_id:2, host:'10.0.0.149:3003', arbiterOnly:true}]
@@ -828,7 +828,7 @@ mongodb默认是从主节点读写数据的，副本节点上不允许读，需�
 > rs.status()
 
 {
-        "set" : "mx",
+        "set" : "xiangming",
         "date" : ISODate("2012-08-27T08:02:40Z"),
         "myState" : 1,
         "members" : [
@@ -939,14 +939,18 @@ mongodb默认是从主节点读写数据的，副本节点上不允许读，需�
 > 
 > 如果增大当前数据块的话，原来小的数据块会继续“长大”直到超出新的设定值。
 
-```
-块设置的太小:
-  少量的数据会产生大量的块，很容易使集群进入不平衡的状态，会引起频繁的块移动，影响集群的性能，除此之数据块的个数的增加，也会导致元数据的文件大小的增加，影响查询效率。
--------------------------------------------------------
-快设置的太大:
-  会减少数据块移动的频率，有利于数据的查询，但是一旦需要移动数据块的时候会花费很长的时间，影响集群的整体性能。
 
-```
+
+**关于块设置**:
+
+* 块设置的太小:
+
+　　少量的数据会产生大量的块，很容易使集群进入不平衡的状态，会引起频繁的块移动，影响集群的性能，除此之数据块的个数的增加，也会导致元数据的文件大小的增加，影响查询效率。
+
+* 块设置的太大:
+	
+　　会减少数据块移动的频率，有利于数据的查询，但是一旦需要移动数据块的时候会花费很长的时间，影响集群的整体性能。
+
 
 
 
@@ -1015,7 +1019,16 @@ shard3 22003
 	......
 child process started successfully, parent exiting
 ```
->  --configsvr:声明此的mongod实例用作一个配置数据库 分片集群.
+>  --configsvr: 声明此的mongod实例用作一个配置数据库 分片集群
+
+>  --fork: 以守护进程的方式运行MongoDB，创建服务器进程
+
+>  --dbpath: 指定数据库路径
+
+>  --port: 指定服务端口号
+
+>  --logpath: 指定MongoDB日志文件，注意是指定文件不是目录
+
 
 每一台服务器分别启动mongos服务器:
 
@@ -1044,6 +1057,12 @@ child process started successfully, parent exiting
 ```
 ~$ mongod --shardsvr --replSet shard3 --port 22003 --dbpath /data/testdb/shard3/data --logpath /data/testdb/shard3/log/shard3.log --fork --nojournal --oplogSize 10
 ```
+
+> --oplogSize:设置oplog的大小(MB)
+
+> –shardsvr: 声明这是一个集群的分片
+
+> --nojournal: 不启用日志
 
 #####3.3.2 分别对每个分片配置副本集
 
