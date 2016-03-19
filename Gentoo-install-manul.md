@@ -346,3 +346,22 @@ sync-type = git
 sync-uri = git://github.com/gentoo/gentoo-portage-rsync-mirror
 auto-sync = true
 
+
+**Q**:emerge 程序包的时候提示报错信息
+
+!!! Repository 'x-portage' is missing masters attribute in '/usr/portage/metadata/layout.conf'
+!!! Set 'masters = gentoo' in this file for future compatibility
+
+
+!!! /etc/portage/make.profile is not a symlink and will probably prevent most merges.
+!!! It should point into a profile within /usr/portage/profiles/
+!!! (You can safely ignore this message when syncing. It's harmless.)
+
+
+!!! Your current profile is invalid. If you have just changed your profile
+!!! configuration, you should revert back to the previous configuration.
+!!! Allowed actions are limited to --help, --info, --search, --sync, and
+!!! --version.
+
+
+**A**: 需要执行emerge --sync 元数据无法识别，更新portage树即可。 
