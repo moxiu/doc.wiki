@@ -1060,7 +1060,7 @@ child process started successfully, parent exiting
 
 > --oplogSize:设置oplog的大小(MB)
 
-> –shardsvr: 声明这是一个集群的分片
+> --shardsvr: 声明这是一个集群的分片
 
 > --nojournal: 不启用日志
 
