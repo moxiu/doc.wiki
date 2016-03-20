@@ -91,16 +91,6 @@ RDBMS术语使用和MongoDB术语的关系:
 
 ![enter image description here](https://img3.doubanio.com/view/photo/photo/public/p2325332305.jpg)
 
-登录[官网](packages.gentoo.org)查看dev-db/mongodb可用USE标记：
-
-![enter image description here](https://img3.doubanio.com/view/photo/photo/public/p2325332451.jpg)
-
-```
-~$ echo "=dev-db/mongodb-3.0.8 mms-agent" > /etc/portage/package.use/mongodb
-```
-> USE标记：	
-> 　　mms-agent: Install the MongoDB Monitoring Service agent/安装MongoDB的监视服务代理
-
 
 ###2.安装MongoDB
 	~$ emerge -av =dev-db/mongodb-3.0.8
@@ -539,6 +529,13 @@ MongoDB集群的三种工作方式:
 
 ####2.5 同步方式
 
+```
+当Primary节点完成数据操作后，Secondary会做出一系列的动作保证数据的同步：
+1：检查自己local库的oplog.rs集合找出最近的时间戳。
+2：检查Primary节点local库oplog.rs集合，找出大于此时间戳的记录。
+3：将找到的记录插入到自己的oplog.rs集合中，并执行这些操作。
+```
+
 * 初始化同步指全量从主节点同步数据，如果主节点数据量比较大同步时间会比较长。
 	
 	触发条件:
@@ -575,8 +572,35 @@ MongoDB集群的三种工作方式:
 
 > Non-Voting：没有选举权的secondary节点，纯粹的备份数据节点。
 
+####2.5 读写机制
 
-####2.5 三个数据节点搭建
+1. **write concern**
+
+    默认情况下，write concern为只会在primary上提交write操作，我们可以重写这种设置将write操作提交到指定个数的secondaires上：
+
+![](https://docs.mongodb.org/manual/_images/crud-write-concern-w2.png)
+	
+	write concern提供了mongodb在replication模式中的数据写入保证机制，write concern强度决定了保障级别，当insert、update、delete操作持有较弱的write concern，那么write操作将会立即返回，不过在当发生异常时，较弱的concern将无法保证写入操作被持久化；较强的concern，意味着write操作需要在更多的secondaries上执行（有图可见，依次在secondaries上提交write），客户端需要更多的等待时间.
+	
+mongod提供了多种级别的write concern，它们有几个重要的选项：
+   
+   * w: 表示write操作在多少个members上提交成功才会向客户端返回确认信息，默认为1
+   
+   * j: 即journal，值可以为true或者false，表示客户端是否需要等待write操作被写入journal日志的磁盘文件（flush到磁盘），写入journal日志可以保证当mongod异常退出后数据不会丢失，可以在启动时自动恢复
+   * wtimeout: 指定write操作超时时间，即primary需要等待确认信息的最长时间，单位毫秒
+2. **read preference**
+
+```
+    “read preference”用来描述mongodb client如何路由read请求。默认情况下，read请求发送给primary，不过如果系统的read请求量很大，primary可能无法承载，此时需要将部分请求分散在其他secondaries上，不过从secondaries上read数据，有可能读取不到最新的数据，因为primary到secondaries的数据同步，是有延迟的。
+    1）primary ： 默认模式，所有的read操作均在primary上。
+    2）primaryPreferred：read操作在primary上，如果primary失效，则从secondaries上读取数据。
+    3）secondary：read操作在secondary上。
+    4）secondaryPreferred：read操作在secondary上，如果所有的secondary失效，则从priamry上。
+    5）nearest：客户端会间歇性的评估它与所有members之间的网络延迟，read操作发给延迟最小的member。
+
+```
+
+####2.6 三个数据节点搭建
 
 三台主机：
 
@@ -691,7 +715,7 @@ MongoDB集群的三种工作方式:
 
 副本集搭建成功,通过状态信息可以查看到10.0.0.50为PRIMARY节点,10.0.0.148,10.0.0.149为SECONDARY节点
 
-#####2.5.1 测试集群
+#####2.6.1 测试集群
 
 登录PRIMARY节点插入数据:
 
@@ -783,7 +807,7 @@ mongodb默认是从主节点读写数据的，副本节点上不允许读，需�
 
 ```
 
-####2.6 两个数据节点一个仲裁节点搭建
+####2.7 两个数据节点一个仲裁节点搭建
 
 使用Arbiter搭建Replica Set
 ![](http://upload-images.jianshu.io/upload_images/701806-fc20fafa3dea412e.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
