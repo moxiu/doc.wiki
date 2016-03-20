@@ -39,7 +39,7 @@ Redis是一款开源的软件,基于BSD许可的,高级键值(key-value)缓存(c
 	
 ###1.2 配置Portage源
 
-	~$ echo "GENTOO_MIRRORS="http://mirrors.ustc.edu.cn/gentoo/""
+	~$ echo "GENTOO_MIRRORS="http://mirrors.ustc.edu.cn/gentoo/"" >> /etc/portage/make.conf
 	~$ mdir /etc/portage/repos.conf
 	~$ vim /etc/portage/repos.conf/gentoo.conf
 		[DEFAULT]
@@ -85,7 +85,7 @@ Redis是一款开源的软件,基于BSD许可的,高级键值(key-value)缓存(c
 ```
 ~$ redis-server /etc/redis.conf
 ```
-此次没在有任何信息提示，会占据命令行中断
+此次没在有任何信息提示，会占据命令行终端
 
 
 查看服务是否启动成功：
@@ -111,7 +111,7 @@ OK
 ```
 
 
-添加开启启动服务：
+添加开机启动服务：
 
 ```
 ~$ rc-update add redis default
@@ -404,6 +404,7 @@ OK
 * ZADD 命令和分数添加元素到集合
 * ZRANGEBYSCORE 获取分数和集合内的元素
 　　
+
 ####5.1 语法
 
 ```
