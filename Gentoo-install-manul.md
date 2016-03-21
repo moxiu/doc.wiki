@@ -131,7 +131,7 @@ MAKEOPTS="-j3"
 USE="bindist unicode bash-completion vim-syntax jpeg png mmx sse sse2"
 ```
 
-添加 **GENTOO\_MIRRORS** 参数，指定下载的镜像地址
+添加 **GENTOO_MIRRORS** 参数，指定下载的镜像地址
 
 ```
 GENTOO\_MIRRORS="http://mirrors.sohu.com/gentoo/" 
@@ -237,7 +237,7 @@ nano -w /etc/fstab
 
 
 ```
-emerge --ask --noreplace net-misc/netifrc # 安装DHCP服务
+emerge --ask --noreplace net-misc/netifrc # 安装DHCP和网络服务
 系统默认使用DHCP。如果使用DHCP的话，你需要安装一个DHCP客户端
 echo 'config\_eth0="10.0.0.50/23" ' >> /etc/conf.d/net
 echo 'routes\_eth0="default via 10.0.0.1" ' >> /etc/conf.d/net
@@ -251,12 +251,19 @@ rc-update add syslog-ng default
 rc-update add vixie-cron default
 ```
 
+第十二步：配置引导程序
 
-## 第十二步：重启进入新系统
+Gentoo 推荐使用 Grub来引导系统，默认安装grub2。
+
+emerge -avt grub
+grub2-install --no-floppy /dev/sda
+grub2-mkconfig -o /boot/grub/grub.cfg
+
+## 第十三步：重启进入新系统
 
 ```
 exit
-umount /mnt/gentoo/dev /mnt/gentoo/proc /mnt/gentoo/boot /mnt/gentoo
+umount -l /mnt/gentoo/dev /mnt/gentoo/proc /mnt/gentoo/boot /mnt/gentoo
 reboot
 ```
 
