@@ -339,7 +339,9 @@ livecd gentoo # etc-update                                                      
 
 **A**:查看是没有配置gentoo 包的源 类似于centos系统内的yum源，如果没有源码包是无法执行env-update、emerge等命令操作
 /etc/portage/repos.conf/gentoo.conf
-**配置如下**：
+**配置如下**
+
+```
 [gentoo]
 location = /usr/portage
 sync-type = rsync
@@ -347,15 +349,17 @@ sync-uri = rsync://mirrors.163.com/gentoo-portage
 auto-sync = yes
 [DEFAULT]
 main-repo = gentoo
+```
 
 或是下面的git源
 
+```
 [gentoo]
 location = /usr/portage
 sync-type = git
 sync-uri = git://github.com/gentoo/gentoo-portage-rsync-mirror
 auto-sync = true
-
+```
 
 **Q**:emerge 程序包的时候提示报错信息
 
