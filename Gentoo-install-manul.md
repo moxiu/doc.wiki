@@ -134,7 +134,7 @@ USE="bindist unicode bash-completion vim-syntax jpeg png mmx sse sse2"
 添加 **GENTOO_MIRRORS** 参数，指定下载的镜像地址
 
 ```
-GENTOO\_MIRRORS="http://mirrors.sohu.com/gentoo/" 
+GENTOO_MIRRORS="http://mirrors.sohu.com/gentoo/" 
 ```
 
 添加portage源
