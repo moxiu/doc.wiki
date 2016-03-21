@@ -36,6 +36,8 @@ net-setup eno1
 vim /etc/ssh/sshd_config   # 允许root用户登录
   #PermitRootLogin prohibit-password  --修改为-> PermitRootLogin yes
 
+
+
 /etc/init.d/sshd start #启动ssh服务
 ```
 
