@@ -349,6 +349,7 @@ auto-sync = yes
 main-repo = gentoo
 
 或是下面的git源
+
 [gentoo]
 location = /usr/portage
 sync-type = git
